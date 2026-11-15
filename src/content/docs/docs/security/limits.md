@@ -25,7 +25,7 @@ This page lists what app2it doesn't do yet, and what hasn't been tested. Read it
 - **Node, static sites and binaries only.** Python tools such as Streamlit won't run.
 - **No WebSockets,** and requests are limited to 30 seconds unless the operator raises it.
 - **No custom domains per app.**
-- **The combined inventory of every app is in development,** and the platform doesn't know what data an app touches.
+- **The platform doesn't know what data an app touches.** The [app inventory](/docs/administrators/app-inventory/) shows owners, sign-in, people, deployments and checks, not data.
 
 ## Isolation
 
@@ -47,7 +47,6 @@ This page lists what app2it doesn't do yet, and what hasn't been tested. Read it
 
 ## Untested
 
-- Block mode for checks on AWS.
 - Deploying through real AI agents.
 - Partners using a real guest account.
 - Live single sign-on with providers other than Okta.

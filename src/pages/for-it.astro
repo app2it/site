@@ -53,12 +53,12 @@ import Base from '../layouts/Base.astro';
             </tbody>
           </table>
         </div>
-        <p class="fineprint">Each check can be off, report or block. Report mode has been tested on AWS. Block mode has been tested only in automated tests so far. A pass means these mistakes weren't found, not that an app is secure or compliant.</p>
+        <p class="fineprint">Each check can be off, report or block. Report and block modes have both been tested on AWS. A pass means these mistakes weren't found, not that an app is secure or compliant.</p>
       </section>
 
       <section aria-labelledby="cost-h">
         <h2 id="cost-h">What it costs</h2>
-        <p class="lede">There are no per-user fees. You pay your own AWS bill: as little as about $7 a day for the base platform<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup>, plus your apps and traffic. A worked comparison with today's alternatives is coming, so we aren't quoting a savings figure.</p>
+        <p class="lede">There are no per-user fees. You pay your own AWS bill: as little as about $7 a day for the base platform<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup>, plus your apps and traffic. The <a href="/docs/evaluate/cost/#compared-with-other-approaches">cost guide</a> compares approaches for an example organization, without a savings figure.</p>
         <p id="cost-note" class="footnote"><sup>1</sup> At AWS list prices in us-east-1, checked November 2026: the control-plane host and its disk, a load balancer with WAF, a NAT gateway, public IP addresses, a VPC endpoint, Aurora at its minimum capacity, and keys and secrets. <a href="/cost/">See every resource and price</a>.</p>
       </section>
 

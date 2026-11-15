@@ -14,13 +14,13 @@ This is a suggested order for when the code is released. Start small: a security
 5. **Connect sign-in.** Connect your identity provider, and add SCIM if you want accounts and teams to follow it.
 6. **Set the checks.** See below.
 7. **Pilot with a few builders.** Pick people with an app already stuck on a laptop, and have them deploy it.
-8. **Widen it.** Add teams, make the [app inventory](/docs/evaluate/what-it-is/#whats-proven-and-what-isnt) part of your regular review once it's available, and watch usage and cost.
+8. **Widen it.** Add teams, make the [app inventory](/docs/administrators/app-inventory/) part of your regular review, and watch usage and cost.
 
 ## Setting the checks
 
 A new install starts with the secrets and owner checks in `block`. The sign-in check starts in `block` if you set up single sign-on at install, and in `report` if you connect it later; one command then switches it. An upgrade keeps your existing settings.
 
-For a pilot, you can put checks in `report` to see what they'd find in real apps, then move them to `block`. Block mode has been tested in automated tests but not yet on AWS, so try it in your pilot before relying on it.
+For a pilot, you can put checks in `report` to see what they'd find in real apps, then move them to `block`. Block mode has been tested on AWS, including an admin override, so a pilot is a good time to switch to it.
 
 ## What to tell builders
 

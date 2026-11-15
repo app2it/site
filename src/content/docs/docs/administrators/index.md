@@ -21,6 +21,7 @@ These guides are for the platform team that installs and runs app2it in its AWS 
 | Connect GitHub | [GitHub integration](/docs/administrators/github/) |
 | Run builds on disposable EC2 instances | [Disposable EC2 builds](/docs/administrators/builds/) |
 | Watch platform health | [Platform health](/docs/administrators/health/) |
+| See every app, its owner, sign-in and checks | [App inventory](/docs/administrators/app-inventory/) |
 | See usage and cost | [Usage analytics](/docs/administrators/usage-analytics/) |
 | Verify, apply and roll back releases | [Releases](/docs/administrators/releases/) |
 | Choose encryption keys, and manage preview links | [Security settings](/docs/administrators/security/) |
