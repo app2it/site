@@ -1,0 +1,37 @@
+---
+banner:
+  content: "The code isn't public yet. These steps apply once it's released."
+title: Using app2it
+description: Guides for people who build and deploy apps on app2it.
+sidebar:
+  order: 0
+---
+
+These pages are for people who deploy applications. They assume someone else runs the platform and has given you an API token. To install and run the platform, see [the administrator guides](/docs/administrators/).
+
+| Guide | What it covers |
+| --- | --- |
+| [Getting started](/docs/users/getting-started/) | Install the CLI, log in, create a project, push, and open the app |
+| [Web console](/docs/users/console/) | Sign in with SSO and manage projects, deploys, access, and administration in the browser |
+| [Your app](/docs/users/your-app/) | The Node server the platform runs, `package.json`, and `app2it.toml` |
+| [Databases](/docs/users/databases/) | The project Postgres database, TLS, and how to migrate and seed |
+| [Configuration](/docs/users/configuration/) | Environment variables, tokens, and when a push deploys |
+| [Previews](/docs/users/previews/) | Branch previews, private links, and verify-before-switch with `app2it promote` |
+| [Cold starts and cost](/docs/users/cold-starts/) | What happens to a quiet app, the cold and warm timings app2it reports, and idle cost |
+| [Scheduled jobs](/docs/users/jobs/) | Cron schedules that call your app, signature checks, and run history |
+| [GitHub](/docs/users/github/) | Deploying from a connected GitHub repository, commit statuses and pull request comments |
+| [Replit](/docs/users/replit/) | Building in Replit and publishing to app2it through GitHub |
+| [Usage](/docs/users/usage/) | Requests, errors, people, deployments and estimated cost for a deployed app |
+| [App sign-in](/docs/users/app-sign-in/) | Requiring single sign-on in front of an app, granting access, and reading the signed-in user with the SDK |
+
+## If a deploy check stops your deploy
+
+Your platform team can require checks before an app goes live. If one fails, the deployment shows `CHECKS_FAILED`, and its log says what to fix. For example, a key in your code should move to `app2it env set --secret`, and it should be replaced if it was ever shared. Push again once it's fixed. If you think the check is wrong, ask a platform admin.
+
+## What a deploy does
+
+You push a git commit. app2it installs dependencies, runs your build, and publishes one Node process. That process is an ordinary HTTP server. It listens on the port in `PORT`, which the platform sets to `3000`.
+
+The public address is `https://<slug>.<platform domain>`, where the platform domain is the one your platform team installed app2it with (these guides use `apps.example.com`). There is one public address per project; branch previews and releases awaiting `app2it promote` get private addresses ([Previews](/docs/users/previews/)). Custom domains are not available. `app2it deployments` prints the URL after a deploy is live.
+
+Git is HTTPS only. `app2it init` stores your token in a credential helper, so `git push app2it main` does not use an SSH key.

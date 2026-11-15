@@ -9,3 +9,45 @@
   --sl-color-accent: #57d9b7;
   --sl-color-accent-high: #c9f3e7;
 }
+
+/* Pages with a diagram get a wider column, so its labels stay readable. */
+.main-pane:has(img[src^='/docs/images/']) {
+  --sl-content-width: 76rem;
+}
+.sl-markdown-content a:has(> img[src^='/docs/images/']) {
+  display: block;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  padding: 0.5rem;
+}
+.main-pane:has(img[src^='/docs/images/']) .sl-markdown-content > :is(p:not(:has(img)), ul, ol, h2, h3) {
+  max-width: 45rem;
+}
+
+/* Wide screens: a narrower contents column, and a main column that grows into the space. */
+@media (min-width: 72rem) {
+  :root {
+    --app2it-toc-width: clamp(15rem, 18vw, 21rem);
+    --__toc-width: var(--app2it-toc-width);
+  }
+  .main-pane {
+    --sl-content-width: 64rem;
+  }
+  .right-sidebar-container {
+    width: var(--app2it-toc-width);
+  }
+  /* The panel is position: fixed, so give its contents this exact width and let long links wrap. */
+  .right-sidebar-panel .sl-container {
+    width: calc(var(--app2it-toc-width) - 2 * var(--sl-sidebar-pad-x));
+    max-width: none;
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: 0 auto;
+    width: calc(100% - var(--app2it-toc-width));
+  }
+  /* Keep lines of prose readable; tables, code and diagrams use the full width. */
+  .sl-markdown-content > :is(p:not(:has(img)), ul, ol, blockquote) {
+    max-width: 52rem;
+  }
+}

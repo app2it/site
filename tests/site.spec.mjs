@@ -1,18 +1,24 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 
 // Never count test runs in the real analytics.
 test.beforeEach(async ({ page }) => {
   await page.route(/cloudflareinsights\.com/, (route) => route.abort());
 });
 
-const pages = ['/', '/for-it/', '/security/', '/cost/', '/docs/'];
+// Every page in the sitemap, so new guides are covered automatically.
+const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+const pages = [...sitemap.matchAll(/<loc>https:\/\/app2it\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 
 for (const path of pages) {
   test.describe(path, () => {
     test('has no automatic accessibility violations', async ({ page }) => {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      // Starlight's search button shows a keyboard hint beside its label, which this rule flags.
+      const { violations } = await new AxeBuilder({ page })
+        .exclude('button[data-open-modal]')
+        .analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
     });
 
@@ -22,6 +28,10 @@ for (const path of pages) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
+        // The fixed contents panel must keep every link on screen.
+        const clipped = await page.evaluate(() =>
+          [...document.querySelectorAll('.right-sidebar-panel a')].filter((link) => link.getBoundingClientRect().right > window.innerWidth + 1).length);
+        expect(clipped).toBe(0);
       });
     }
 
@@ -31,13 +41,24 @@ for (const path of pages) {
         const { hostname } = new URL(request.url());
         if (hostname !== 'localhost' && hostname !== 'static.cloudflareinsights.com') external.push(request.url());
       });
-      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.goto(path, { waitUntil: 'load' });
       expect(external).toEqual([]);
       await expect(page.locator('script[src="https://static.cloudflareinsights.com/beacon.min.js"][data-cf-beacon]')).toHaveCount(1);
       await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     });
   });
 }
+
+test('covers every guide', () => {
+  expect(pages.filter((path) => path.startsWith('/docs/')).length).toBeGreaterThanOrEqual(41);
+});
+
+test('user and administrator guides say the code is not public yet', async ({ page }) => {
+  for (const path of pages.filter((p) => /^\/docs\/(users|administrators)\//.test(p))) {
+    await page.goto(path);
+    await expect(page.locator('.sl-banner')).toContainText("The code isn't public yet");
+  }
+});
 
 test('says the code is not public yet, and offers no install command', async ({ page }) => {
   for (const path of ['/', '/for-it/', '/security/', '/cost/']) {

@@ -38,7 +38,7 @@ import Base from '../layouts/Base.astro';
           <div><dt>Can apps be required to use sign-in?</dt><dd>An installation can be set to block live deploys without it, and a public app then needs an admin's recorded exemption. Blocking has been tested in automated tests, but not yet on AWS.</dd></div>
           <div><dt>Can we see who did what?</dt><dd>Yes. An append-only, hash-chained audit log, with JSON and CloudWatch Logs export for your SIEM.</dd></div>
           <div><dt>Does the installer need admin rights?</dt><dd>No. Your team applies a small bootstrap, and it creates a restricted role that can't change its own permissions.</dd></div>
-          <div><dt>Is it certified?</dt><dd>No. ISO 27001 certifies your organization, not software. We've mapped which Annex A controls it provides and supports, and which stay yours; that mapping will be published with the guides.</dd></div>
+          <div><dt>Is it certified?</dt><dd>No. ISO 27001 certifies your organization, not software. We've mapped which Annex A controls it provides and supports, and which stay yours; <a href="/docs/security/iso-27001/">see the mapping</a>.</dd></div>
         </dl>
       </section>
 
@@ -152,14 +152,15 @@ import Base from '../layouts/Base.astro';
             <li><strong>One control-plane host:</strong> no high availability yet. By design, live apps are served by Lambda and CloudFront rather than the host, but sign-in, deploys, management and scheduled jobs depend on it. We haven't tested a host outage.</li>
             <li><strong>No logged hard delete or project export yet.</strong></li>
             <li><strong>Brand-new AWS accounts</strong> haven't been tested end to end.</li>
-            <li><strong>Some AWS services allow only request-tag checks,</strong> so a few risks remain in what the installer can adopt. The guides will detail them.</li>
+            <li><strong>Some AWS services allow only request-tag checks,</strong> so a few risks remain in what the installer can adopt. See <a href="/docs/security/permissions/#known-limits">AWS permissions</a>.</li>
           </ul>
         </div>
       </section>
 
       <section id="report" aria-labelledby="report-h">
         <h2 id="report-h">Report a vulnerability</h2>
-        <p>Email <a href="mailto:security@app2it.com">security@app2it.com</a>. Please don't open a public issue. We don't promise a response time; this is a small project.</p>
+        <p>The <a href="/docs/security/data-flows/">security guides</a> go into more detail on each section above.</p>
+        <p style="margin-top: 12px">Email <a href="mailto:security@app2it.com">security@app2it.com</a>. Please don't open a public issue. We don't promise a response time; this is a small project.</p>
       </section>
     </main>
   </div>

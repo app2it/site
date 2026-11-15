@@ -10,10 +10,12 @@ import { extname, join } from 'node:path';
 
 const textTypes = new Set(['.astro', '.css', '.html', '.js', '.json', '.md', '.mdx', '.mjs', '.svg', '.ts', '.txt', '.xml', '.yml', '.yaml', '']);
 const generic = [
-  ['an AWS account ID', /(?<![\d.-])\d{12}(?![\d.-])/],
+  // AWS's documented placeholder IDs are allowed: 123456789012 and 000000000000.
+  ['an AWS account ID', /(?<![\d.-])(?!123456789012|000000000000)\d{12}(?![\d.-])/],
   ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
-  ['an AWS ARN with an account', /arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:\d{12}:/],
-  ['a Route 53 zone ID', /\bZ0[0-9A-Z]{18,}\b/],
+  ['an AWS ARN with an account', /arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:(?!123456789012|000000000000)\d{12}:/],
+  // The example zone ID Z0123456789ABCDEFGHIJ is allowed.
+  ['a Route 53 zone ID', /\b(?!Z0123456789ABCDEFGHIJ\b)Z0[0-9A-Z]{18,}\b/],
 ];
 
 function walk(dir) {

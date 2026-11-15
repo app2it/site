@@ -1,0 +1,319 @@
+---
+banner:
+  content: "The code isn't public yet. These steps apply once it's released."
+title: Installing app2it in your AWS account
+description: Install app2it in your AWS account, with a restricted installer, then operate and uninstall it.
+sidebar:
+  order: 1
+---
+
+This guide is for the platform team that runs app2it. app2it is single-tenant:
+each installation lives in your own AWS account, and nothing depends on a
+service run by anyone else. Builders who deploy apps should read
+[Using app2it](/docs/users/) instead.
+
+One run of `scripts/install.sh` takes an empty account to a working platform.
+Every step is safe to rerun, so an interrupted install continues where it
+stopped.
+
+## Before you start
+
+**AWS**
+- An AWS account per environment (`dev`, `stage`, `prod`) is recommended.
+  Separate environments in one account also work: each has its own resources,
+  state key and name prefix (`app2it-<env>-…` by default).
+- Credentials with administrator access to that account (for example
+  `aws sso login` and `AWS_PROFILE`). The installer creates IAM roles, a VPC,
+  Aurora, CloudFront, an ALB and an EC2 host.
+- A **supported region**. Lambda Web Functions are available only in
+  `us-east-1`, `us-east-2`, `us-west-2`, `ap-northeast-1` and `eu-west-1`
+  (October 2026). The CloudFront certificate is always issued in `us-east-1`.
+- A **platform domain** with a Route 53 public hosted zone, delegated by the
+  registrar. The API is served at `api.<domain>` and every app at
+  `<slug>.<domain>`. Custom domains per app are not supported.
+
+**Tools on the machine that runs the install**
+- Terraform 1.10 or newer, the AWS CLI v2, Go (the version in `go.mod`),
+  Python 3 and `curl`.
+- A clone of this repository. The installer builds the control-plane release
+  and the log forwarder from it.
+
+**Cost.** A minimal installation costs as little as about $7 a day (about $200 a
+month) before usage: an `m7g.large` host, an ALB, WAF, a NAT gateway, a VPC
+endpoint and Aurora Serverless v2 at 0.5 ACU minimum. The
+[cost page](https://app2it.com/cost/) lists every resource and price.
+
+## Bootstrap with Terraform (restricted installer)
+
+Do this if the person or pipeline running the install shouldn't hold
+administrator access. Your security team applies a small separate module once.
+It creates a restricted installer role, its reviewed grant and the permissions
+boundaries, and the installer can't change any of them. The module's reference is `infra/bootstrap/README.md` in the repository.
+
+> **Status:** passed a live test on November 6, 2026, in an account that already
+> had the service-linked roles. Isolated builds were off.
+
+As the **admin**:
+
+1. Create the state bucket:
+
+   ```bash
+   scripts/bootstrap-state.sh --region us-east-1 --environment prod
+   ```
+
+2. Copy [`examples/installer.json`](/docs/examples/installer.json) to
+   `infra/aws/prod.installer.json` and fill it in, using the names the module
+   will create (listed in the module README), and `state_bucket` from
+   `infra/aws/prod.tfbackend`. Two values may not exist yet:
+   - `controller_instance_id`: use a placeholder such as `i-00000000` until the
+     main stack creates the host (step 8).
+   - `hosted_zone_id`, with `create_zone`: use a placeholder such as
+     `ZPLACEHOLDER` until the first apply creates the zone.
+
+   Then generate the policies:
+
+   ```bash
+   make installer-policies ENV=prod
+   ```
+
+3. Review `platform-boundary.json` and `project-boundary.json` in
+   `infra/bootstrap/prod.installer-policies/` with your security team.
+
+4. Write `infra/bootstrap/prod.tfvars` with the trusted principals,
+   `policy_dir = "prod.installer-policies"`, `accept_default_boundaries = true`
+   and the data key and zone settings. The plan fails until the boundaries are
+   accepted or you supply your own.
+
+   Check which service-linked roles the account already has:
+
+   ```bash
+   aws iam list-roles --path-prefix /aws-service-role/ --query 'Roles[].RoleName'
+   ```
+
+   The install needs four: `AWSServiceRoleForElasticLoadBalancing`,
+   `AWSServiceRoleForRDS`, `AWSServiceRoleForLambda` and
+   `AWSServiceRoleForCloudFrontLogger`. Set `service_linked_roles` to only the
+   ones missing, from `elasticloadbalancing`, `rds`, `lambda` and
+   `cloudfront-logger`. If you have all four, leave it out. Naming one that exists
+   fails the apply, and the installer can't create a missing one itself. Creating
+   them hasn't been tested in a live account yet.
+
+5. Plan, review and apply:
+
+   ```bash
+   scripts/tf.sh prod-bootstrap plan -out=bootstrap.tfplan
+   scripts/tf.sh prod-bootstrap apply bootstrap.tfplan
+   ```
+
+   With `create_zone`, set `hosted_zone_id` to the `zone_id` output, rerun
+   `make installer-policies ENV=prod`, and plan and apply again.
+
+6. Copy the `next_steps` output into `infra/aws/prod.tfvars`, including
+   `data_kms_key_arn`. Without it, the main stack tries to create a second data
+   key. Wait five minutes for the new KMS alias to take effect.
+
+As the **installer**, follow the steps of `scripts/install.sh` in order:
+
+7. Assume the installer role and apply the base stack, with databases, routing
+   and the log forwarder on and the host off:
+
+   ```bash
+   scripts/build-log-forwarder.sh
+   scripts/tf.sh prod plan -out=prod.tfplan
+   scripts/tf.sh prod apply prod.tfplan
+   ```
+
+   If an apply times out on the private route table's NAT route, check the plan
+   again and rerun it. This happened once in testing, with no permission
+   error.
+
+8. Upload the release (`APP2IT_ENV=prod scripts/upload-control-plane-release.sh`).
+   Set its digests, `enable_control_plane_host = true` and
+   `control_plane_ami_id` in `infra/aws/prod.tfvars`, then apply. **Expect this
+   to stop at the host launch** with `ec2:DescribeImages` denied. The grant can't
+   name the host's subnet and security group until they exist.
+
+As the **admin**:
+
+9. Add `compute_profiles` to `infra/aws/prod.installer.json` with the real AMI,
+   subnet (`aws_subnet.private[0]`) and security group
+   (`aws_security_group.control_plane[0]`), rerun
+   `make installer-policies ENV=prod`, and plan and apply the bootstrap again.
+   Only the grant changes.
+
+As the **installer**:
+
+10. Apply the main stack again. The host launches.
+
+As the **admin**:
+
+11. Set `controller_instance_id` to the real instance ID, rerun
+    `make installer-policies ENV=prod`, and plan and apply the bootstrap again.
+    Only the grant changes. Until then the installer can't send the host upgrade
+    command, because that permission names this one instance.
+
+As the **installer**:
+
+12. Configure the host and retire the bootstrap admin, using the `host-config`
+    commands in steps 5 and 6 of `scripts/install.sh`.
+
+**Teardown:** run all of it as the **admin**. The installer deliberately can't
+delete data. Follow [Uninstall](#uninstall), then run
+`scripts/tf.sh prod-bootstrap destroy`. The zone must be empty first. The data
+key enters its deletion window.
+
+**Without Terraform:** see [AWS permissions](/docs/administrators/aws-permissions/#assemble-the-complete-installer-grant)
+to generate the grant and create the same resources with your own tooling.
+
+## Install
+
+1. Create the environment's settings from the example. The file is ignored by
+   Git; keep it with your other private operations files.
+
+   ```bash
+   cp infra/aws/example.tfvars infra/aws/prod.tfvars
+   ```
+
+   Set `account_id`, `region`, `environment`, `app_domain` and
+   `app_hosted_zone_id`. For production, also set `force_destroy = false`.
+
+2. Run the installer with the first admin's email address:
+
+   ```bash
+   scripts/install.sh prod --admin-email platform-team@example.com
+   ```
+
+   Each `terraform apply` shows its plan and waits for you to approve it. Add
+   `--yes` to approve automatically, for example in a pipeline.
+
+3. Sign in with the admin token the installer wrote (by default
+   `~/app2it-<env>-admin-token`, mode 0600), then delete the file:
+
+   ```bash
+   app2it login --api-url https://api.apps.example.com < ~/app2it-prod-admin-token
+   rm ~/app2it-prod-admin-token
+   ```
+
+4. Create accounts for your builders. Each gets a token, shown once:
+
+   ```bash
+   app2it admin create-user --email dev@example.com
+   ```
+
+   Disabling, removing and auditing accounts is covered in
+   [Managing users](/docs/administrators/users/); organizations, teams and project roles in
+   [Organizations, teams and access](/docs/administrators/access/).
+
+### What the installer does
+
+| Step | What happens | Done when |
+|---|---|---|
+| 1. Terraform state | `scripts/bootstrap-state.sh` creates the state bucket `app2it-tfstate-<account>` (versioned, encrypted, TLS only) and writes `infra/aws/<env>.tfbackend`. | The bucket and file exist |
+| 2. Base stack | Turns on databases, routing and the log forwarder in `<env>.tfvars` and applies: the VPC, Aurora, the CloudFront wildcard distribution and certificate, and the log forwarder. | The apply finishes |
+| 3. Release | Builds the control plane for Linux arm64, uploads it to the bundle bucket under its SHA-256 digest, and records both digests in `<env>.tfvars`. Skipped when digests are already recorded. | The digests are in the tfvars |
+| 4. Host | Turns on the control-plane host and applies: the EC2 instance (private subnet, SSM only), the ALB with WAF, and `api.<domain>`. | The apply finishes |
+| 5. Configuration | `cmd/host-config` writes the daemons' settings and generated credentials to Secrets Manager. The host was waiting for this; it now installs and starts the daemons. | The secret has a value |
+| 6. First admin | Waits for `https://api.<domain>/healthz`. Then it signs in with the generated bootstrap token, creates the admin's own token, revokes the bootstrap token and removes it from the configuration. | The bootstrap token is retired |
+
+After step 5 the host installs Docker and the daemons and migrates the
+metadata database before the API answers. The installer waits up to 40
+minutes. If the host is not healthy by then, read its bootstrap log
+through Session Manager (`journalctl -t appit-bootstrap`) and rerun the
+installer.
+
+### Check an installation
+
+```bash
+scripts/install.sh prod --check
+```
+
+This reports each step as done or pending and changes nothing. It never prints
+secret values.
+
+## Operating an installation
+
+All Terraform commands go through `scripts/tf.sh <env>`, which picks the
+environment's state and settings and refuses credentials for another account.
+See `infra/aws/README.md` in the repository.
+
+```bash
+scripts/tf.sh prod plan                        # should show no changes
+APP2IT_ENV=prod scripts/upload-control-plane-release.sh
+APP2IT_ENV=prod scripts/upgrade-control-plane.sh <release sha256> <installer sha256>
+```
+
+After an upgrade, record the new digests in `<env>.tfvars`. See [Releases](/docs/administrators/releases/) for verifying and rolling back a release.
+
+## Deploy checks
+
+New installs stop deploys that contain secrets or have no active owner. The sign-in check starts in
+`block` if you pass the single sign-on options to the installer, and in `report` otherwise. See
+[Deploy checks](/docs/administrators/deploy-checks/).
+
+## App log retention
+
+The control plane keeps each app's logs for 90 days in CloudWatch Logs by default, set on every deploy.
+Change it with `app_log_retention_days` in `infra/aws/<env>.tfvars`, apply Terraform, then run
+`scripts/configure.sh` with no options, which rewrites the settings from Terraform and restarts. `0`
+keeps logs indefinitely. Existing apps pick it up on their next deploy.
+
+## Changing settings later
+
+`scripts/configure.sh` changes an installation's settings and restarts the control plane to apply
+them, for example single sign-on or a deploy check mode. With no options, it rewrites the settings
+from Terraform's outputs, which picks up a changed variable after an apply. `scripts/restart-control-plane.sh` restarts
+it alone. Both use the release digests in `infra/aws/<env>.tfvars`, so keep those current after an
+upgrade.
+
+## Security
+
+[Security and ISO 27001](/docs/administrators/security/) covers the architecture, encryption
+(including bringing your own KMS key), shared responsibility and the Annex A
+control mapping.
+
+## Uninstall
+
+Apps' Web Functions are created by the control plane, not by Terraform, so
+remove them first with `app2it projects delete <slug> --confirm <slug>`. Deletion
+continues in the background: wait for each project's `<prefix>-<env>-runtime-*` role
+to disappear before going on, because destroying the host would strand the rest.
+
+Aurora has deletion protection on by default. Set
+`database_deletion_protection = false` and apply, only after exporting any data
+you need.
+
+The wildcard certificate's validation record has `prevent_destroy`, so `destroy`
+stops with "Instance cannot be destroyed", naming
+`aws_route53_record.certificate`. Stop tracking the record, then destroy:
+
+```bash
+scripts/tf.sh prod state rm 'aws_route53_record.certificate["*.apps.example.com"]'
+scripts/tf.sh prod plan -destroy -out=destroy.tfplan
+scripts/tf.sh prod apply destroy.tfplan
+```
+
+If it fails with "Failed to persist state", don't apply again. Terraform saved
+the state to `infra/aws/errored.tfstate`. Run
+`scripts/tf.sh prod state push errored.tfstate`, then plan and apply the destroy
+again, and delete the file once that succeeds.
+
+Terraform leaves these behind on purpose. Delete them when you no longer need
+them:
+- the validation CNAME in your hosted zone, shown as `_<hash>.<app_domain>`;
+- the Aurora snapshot `<prefix>-<env>-aurora-final`;
+- the host's root disk, which holds the Git repositories
+  (`delete_on_termination = false`);
+- the log group `/aws/lambda/<prefix>-<env>-log-forwarder`.
+
+Secrets and KMS keys stay in their recovery or deletion windows, which blocks
+reusing those names until they end. With `force_destroy = false`, the bundle and
+repository-backup buckets must be emptied by hand. The state bucket is not part
+of the stack; delete it last if nothing else uses it.
+
+## Known limits
+
+- One control-plane host per installation, with no high availability yet.
+- Builds run in containers on the control-plane host by default. Disposable
+  EC2 builds are optional; see [Disposable EC2 builds](/docs/administrators/builds/).
+- By default the installer builds the release from your clone. To install a
+  signed release instead, see [Releases](/docs/administrators/releases/).

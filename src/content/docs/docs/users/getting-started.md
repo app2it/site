@@ -1,0 +1,157 @@
+---
+banner:
+  content: "The code isn't public yet. These steps apply once it's released."
+title: Getting started
+description: Install the CLI, log in, create a project, push, and open the app.
+sidebar:
+  order: 1
+---
+
+You need git, the `app2it` command on your `PATH`, and an API token from the person who runs the platform. Check the CLI with `app2it version`. `app2it --help` lists every command.
+
+## Install the CLI
+
+There are no published CLI releases yet. Until there are, the CLI is built from the app2it source, so ask your platform team for a build, or build it yourself with Go 1.27.3 or later from a checkout of the source:
+
+```bash
+CGO_ENABLED=0 go build -trimpath -o app2it ./cmd/app2it
+install -m 0755 app2it /usr/local/bin/app2it
+app2it version
+```
+
+:::note[Coming with the public release]
+When the app2it source is published, each release will include signed CLI builds for macOS and Linux, on both arm64 and amd64, and two easier ways to install:
+
+- An install script, which checks the download against the release checksums before installing.
+- A Homebrew tap: `brew install app2it/tap/app2it`.
+
+This page will give the exact commands then.
+:::
+
+To upgrade, build and install the newer version the same way. To uninstall, delete the binary and `credentials.json` (below), and on macOS the `app2it` entry in the Keychain. The CLI talks only to the API URL you log in to; it sends no telemetry.
+
+## Log in
+
+Log in with your platform domain, the one your apps use. Your platform team can tell you what it is. With the example domain `apps.example.com`:
+
+```bash
+app2it login apps.example.com
+```
+
+The CLI finds the API at `api.apps.example.com`, confirms it's app2it, and remembers it. You can also give the full API address, such as `https://api.apps.example.com`. The console's **Connect the CLI** page shows the exact command for your instance.
+
+If the instance uses single sign-on, login uses it: the CLI prints a link and a code, and you open the link, sign in, check that the code matches, and approve. That login lasts 12 hours; run `app2it login` again when it expires. With single sign-on, the same identity opens the web console at `https://api.<platform domain>/console/`. See [Web console](/docs/users/console/).
+
+Otherwise, or with `--token`, paste an API token when asked. The CLI checks the token and saves it.
+
+**Where the token goes.** On macOS, the CLI keeps the token in the Keychain. On Linux, it uses the
+Secret Service when `secret-tool` is installed and a desktop session is running. Otherwise, such as
+on servers and in containers, it keeps the token in `credentials.json`, readable only by you:
+
+* macOS: `~/Library/Application Support/app2it/credentials.json`
+* Linux: `~/.config/app2it/credentials.json`
+
+That file always holds the instance's address. A token already saved in the file moves into the
+Keychain or Secret Service the next time you run a command. Set `APP2IT_TOKEN_STORE=file` to keep it in
+the file. A login saved under the earlier `appit` folder keeps working.
+
+**Logging out.** `app2it logout` revokes the token, so it stops working everywhere, and removes it from
+this machine. `--keep-token` removes it without revoking it. If you haven't logged in anywhere, commands say so, and tell you to run `app2it login <your platform domain>`.
+
+### Agents and CI
+
+An agent or a CI job can't approve a browser sign-in. Give it its own token, and set two environment variables, which override the saved login:
+
+```bash
+app2it tokens create my-agent --expires 720h     # prints the token once
+export APP2IT_API_URL=https://api.apps.example.com
+export APP2IT_TOKEN=<the token>
+```
+
+`app2it tokens revoke <id>` stops a token immediately. Revoke anything that might have leaked.
+
+## Create a project
+
+From a git repository (run `git init` first if you do not have one):
+
+```bash
+app2it init
+```
+
+`app2it init` creates the project, adds a remote named `app2it`, and points git at the credential helper for that host. The slug comes from the directory name. Override it with `--name` and `--slug`.
+
+A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to 63 characters, and cannot start or end with a hyphen. `app2it init` rejects an empty slug, a slug that does not match that pattern, and these reserved names: `www`, `api`, `app`, `git`, `admin`, `dashboard`, `docs`, `status`, `mail`, `static`, `assets`, `cdn`, `internal`.
+
+The project's default branch is `main`.
+
+## Deploy
+
+Commit, then push the default branch:
+
+```bash
+git push app2it main
+```
+
+That push stores the commit and queues a deploy. The reply includes the deployment id. It does not wait for the build.
+
+```bash
+app2it deployments              # recent deploys
+app2it logs <deployment-id>     # saved build log
+app2it logs -f --source all     # follow the latest deploy; Ctrl-C stops following
+```
+
+`app2it deploy` releases a commit that is already pushed. With no arguments that is the tip of `main`. It does not upload uncommitted files. In a terminal it shows progress until the app is live. Press `q`, Esc, or Ctrl-C to leave the view. The deploy keeps running. Outside a terminal the command returns once the deploy is queued. Pass `--wait` in CI so a failed deploy exits non-zero. `--detach` always returns once the deploy is queued.
+
+`--source build` is the build log. `--source runtime` is what the app prints while it is serving, and it is the default for `app2it logs -f`. `--source all` is both.
+
+A finished deploy is `READY`, and the deployments list includes its URL. `FAILED` leaves the current release in place. That includes a release that builds but doesn't start: if its first request fails (for example, it doesn't listen within about nine seconds), app2it puts the previous release back and the deploy ends `FAILED` with the reason. If the project has never gone live, nothing is served yet. `SKIPPED` means a newer push was already waiting, so this push was not built.
+
+The first deploy of a new project can answer `Application not found` for about a minute after `READY`. The new subdomain is still reaching every CloudFront edge (the deploy log warns about this). Later deploys of the same project switch over without that gap.
+
+## Deploy a specific commit
+
+Any commit you have pushed can be deployed, including a branch that is not `main`:
+
+```bash
+git push app2it feature
+app2it deploy feature
+app2it deploy a1b2c3d    # a short SHA works inside the git checkout
+```
+
+Pushing a branch other than `main` deploys a private preview of it; see [Previews](/docs/users/previews/). Only `main` deploys to the live address on push, and only while auto-deploy is on. See [Configuration](/docs/users/configuration/).
+
+## Roll back
+
+```bash
+app2it rollback             # the release before the current one
+app2it rollback dep_abc123  # a specific READY deployment (from app2it deployments)
+```
+
+Rollback puts an earlier release's bundle back live without rebuilding, usually within a minute. It runs with the project's **current** environment variables and secrets, not the ones it was first deployed with. Running it again keeps going back one release at a time. It asks for confirmation in a terminal; pass `--yes` in scripts.
+
+Rollback turns auto-deploy off, so a push can't put the release you just undid straight back. When the fix is pushed, deploy it with `app2it deploy`, or turn auto-deploy back on with `app2it auto-deploy on`.
+
+Rollback does not undo database changes. A release that migrated the schema stays migrated, so keep migrations backward compatible: add columns and tables first, and remove old ones only in a later release.
+
+A deployment made before rollback support recorded its entry file is rebuilt from its commit instead, which takes as long as a normal deploy.
+
+## What you will see while it builds
+
+One deploy per project runs at a time. The states are `QUEUED`, `BUILDING`, `DEPLOYING`, then `READY` or `FAILED`.
+
+The platform builds in a Linux arm64 container with Node 24, the same runtime as production. Native addons need a linux-arm64 prebuild. The image has no compiler.
+
+A warning in the build log does not fail the deploy. The line about `process.env.PORT` means the scanner did not find that string in the source you pushed. The app still has to listen on that port. Details are in [Your app](/docs/users/your-app/).
+
+## Delete a project
+
+```bash
+app2it db destroy --project my-app --confirm my-app   # first, if it has a database
+app2it projects delete my-app --confirm my-app --reason "replaced by my-app-v2"
+```
+
+Only the project's owner (or an admin) can delete it. The name is free again
+immediately. Within a few minutes app2it removes the app, its previews, scheduled
+jobs, environment variables, release bundles and git repository. The deletion,
+with its reason, stays in the audit log. Bundles and the repository's backup
+remain recoverable by your platform team for 30 days.
