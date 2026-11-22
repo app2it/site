@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 // Every page in the sitemap, so new guides are covered automatically.
 const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
-const pages = [...sitemap.matchAll(/<loc>https:\/\/app2it\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
+const pages = [...sitemap.matchAll(/<loc>https:\/\/www\.app2it\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 
 for (const path of pages) {
   test.describe(path, () => {
