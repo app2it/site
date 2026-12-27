@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://www.app2it.com',
+  site: 'https://app2it.com',
   trailingSlash: 'always',
   integrations: [
     starlight({
@@ -26,7 +26,7 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/docs.css'],
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/app2it' }],
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/app2it/app2it' }],
       sidebar: [
         { label: 'Start here', items: [{ label: 'Overview', slug: 'docs' }] },
         { label: 'Evaluate', items: [{ autogenerate: { directory: 'docs/evaluate' } }] },

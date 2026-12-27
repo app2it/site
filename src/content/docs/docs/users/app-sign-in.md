@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: App sign-in
 description: Put single sign-on in front of an app, grant access, and read the signed-in user.
 sidebar:
@@ -131,7 +129,7 @@ if (result.status === 'user') {
 }
 
 // Or, with Express (or any (req, res, next) server):
-app.use(auth.middleware()); // req.app2itUser (or the earlier req.appitUser), or 401 / 503
+app.use(auth.middleware()); // req.app2itUser, or 401 / 503
 ```
 
 `verify` returns one of five results:
@@ -153,7 +151,7 @@ role get `["user"]`.
 
 app2it sets three variables on every deployment, so the SDK needs no
 configuration: `APP2IT_PROJECT_ID`, `APP2IT_ISSUER` and `APP2IT_JWKS_URL`. Names
-starting with `APPIT_` are reserved ([Configuration](/docs/users/configuration/)).
+starting with `APP2IT_` are reserved ([Configuration](/docs/users/configuration/)).
 
 ### In the browser
 

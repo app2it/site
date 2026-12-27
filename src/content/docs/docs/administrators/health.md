@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Platform health
 description: What the platform checks about itself, and how to monitor it.
 sidebar:

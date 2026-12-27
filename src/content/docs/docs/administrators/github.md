@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: GitHub integration
 description: Set up the GitHub App so projects can deploy from GitHub.
 sidebar:

@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Previews and verify-before-switch
 description: Branch previews, private links, and checking a release before it goes live.
 sidebar:

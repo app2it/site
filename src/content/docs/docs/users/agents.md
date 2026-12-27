@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Deploying with your agent
 description: Let an AI coding agent take your app from your laptop to a live address, and fix what the checks find.
 sidebar:

@@ -88,10 +88,13 @@ App2it's usage estimate uses default compute prices that admins can override, so
 |---|---|---|
 | Cap database capacity | `database_max_capacity` | Slower queries under heavy load |
 | Use a fixed database instance | `database_instance_class`, such as a small `db.t4g` class | Cheaper for small, steady load; doesn't scale down to 0.5 ACU |
-| Use a smaller host | `control_plane_instance_type` | Slower builds. Only `m7g.large` has been tested |
+| Use a smaller host | `control_plane_instance_type`, such as `t4g.medium` (4 GiB), with `build_memory = "2G"` | Slower builds, and a build that needs more than 2 GiB fails. The host is burstable, so long busy periods slow down |
+| Use a NAT instance | `database_nat_instance_type = "t4g.nano"`, with a `nat` profile in the installer's `compute_profiles` | About $6 a month instead of about $37 for the NAT gateway and its address. One small instance carries all outbound traffic and doesn't recover by itself: if it stops, builds, sign-in and app calls to public services fail until it's started again |
+| Drop the Secrets Manager endpoint | `enable_secrets_endpoint = false` (needs NAT) | Saves about $22 a month. The host reaches Secrets Manager over its public endpoint through NAT, still over TLS and still checked by IAM |
 | Keep builds in containers | The default | Builds share the host. See [isolation](/docs/security/isolation/) |
 | Limit projects and builds | Organization and platform quotas | Builders may need to ask for more |
 | Shorten log retention | `app_log_retention_days` for app logs, 90 days by default; `audit_log_retention_days` for the audit export, 400 days by default | Less history for investigations. Keep the audit export as long as your policy requires |
+| Stop the installation between uses | `scripts/idle.sh stop`, then `start` (an administrator's profile) | Apps and the API are down while stopped. Saves the host and database compute; the load balancer, NAT gateway, endpoints and storage still cost money. AWS restarts a stopped database after 7 days |
 | Rely on idle apps stopping | Built in: environments stop after about 5 minutes without traffic | The next visitor waits for a cold start |
 
 Previews and the private next host cost nothing while nobody opens them.
@@ -105,7 +108,7 @@ Previews and the private next host cost nothing while nobody opens them.
 ## What you don't pay
 
 - **No per-user fees.** Adding people to an app costs nothing extra from us.
-- **No license fee.** The software will be free and open source once the code is released.
+- **No license fee.** The software is free and open source under Apache-2.0.
 - **No separate Git host.** It has built-in Git, and works with GitHub if you have it.
 
 ## What this page doesn't count

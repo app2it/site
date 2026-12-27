@@ -132,7 +132,7 @@ import Base from '../layouts/Base.astro';
 
       <section id="evidence" aria-labelledby="evidence-h">
         <h2 id="evidence-h">Evidence</h2>
-        <p class="lede">From our own temporary test installations on real AWS, not an independent audit. Once the code is public, you can rerun the simulator checks against your own account.</p>
+        <p class="lede">From our own temporary test installations on real AWS, not an independent audit. You can rerun the simulator checks against your own account.</p>
         <ul class="plain-list">
           <li><strong>14 of 14</strong><span>Attempts to change the installer's own permissions or the boundaries were denied. November 2026.</span></li>
           <li><strong>282 of 282</strong><span>IAM simulator cases gave the expected decision, using synthetic context. November 2026.</span></li>
@@ -145,7 +145,7 @@ import Base from '../layouts/Base.astro';
         <div class="limits">
           <h2 id="limits-h">Known limits</h2>
           <ul>
-            <li><strong>The code isn't public yet.</strong> You can't read or run it today.</li>
+            <li><strong>This is an early release:</strong> expect changes before 1.0.</li>
             <li><strong>No independent audit:</strong> no third party has done a penetration test or audit.</li>
             <li><strong>Builds differ from running apps:</strong> builds run in containers on the control-plane host by default, unless you turn on disposable EC2 builds.</li>
             <li><strong>Previews use production data:</strong> a preview shares its project's database and variables, so a preview link grants the same data access as the live app.</li>

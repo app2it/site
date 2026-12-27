@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Usage
 description: Requests, errors, people, deploys and estimated cost for an app.
 sidebar:

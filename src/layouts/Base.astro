@@ -44,14 +44,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             <li><a href="/cost/" aria-current={current === 'cost' ? 'page' : undefined}>Cost</a></li>
             <li><a href="/docs/">Docs</a></li>
           </ul>
-          <a class="button button-quiet nav-github" href="https://github.com/app2it">GitHub</a>
+          <a class="button button-quiet nav-github" href="https://github.com/app2it/app2it">GitHub</a>
         </nav>
       </div>
       <slot name="hero" />
     </header>
     <div class="notice" role="region" aria-label="Project status">
       <p class="wrap">
-        <strong>The code isn't public yet.</strong> It will be released under Apache-2.0, and there's no date yet. <a href="mailto:hello@app2it.com">Tell us what you'd need from it</a>.
+        <strong>The first release is out.</strong> app2it is open source under Apache-2.0. It's early, so expect changes before 1.0. <a href="https://github.com/app2it/app2it/releases">Get the release</a> or <a href="/docs/administrators/install/">read the install guide</a>.
       </p>
     </div>
     <div id="main" tabindex="-1">
@@ -59,9 +59,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </div>
     <footer class="site-foot">
       <div class="wrap">
-        <span>Code coming under Apache-2.0. Cookie-free page counts through Cloudflare.</span>
+        <span>Open source under Apache-2.0. Cookie-free page counts through Cloudflare.</span>
         <ul class="foot-links">
-          <li><a href="https://github.com/app2it">GitHub</a></li>
+          <li><a href="https://github.com/app2it/app2it">GitHub</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/security/">Security</a></li>
           <li><a href="/cost/">Cost</a></li>

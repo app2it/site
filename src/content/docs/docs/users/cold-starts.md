@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Cold starts and idle cost
 description: What happens to a quiet app, the timings app2it reports, and idle cost.
 sidebar:

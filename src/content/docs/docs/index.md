@@ -5,7 +5,7 @@ description: What app2it is, and the guides for evaluating, reviewing, building 
 
 app2it is the production home for AI-built internal tools. It runs Node web apps in your own AWS account, behind your existing single sign-on, with no per-user fees.
 
-**The code isn't public yet, so there's nothing to install today.** It will be released under Apache-2.0. There's no date yet.
+It's open source under Apache-2.0: [source](https://github.com/app2it/app2it) and [releases](https://github.com/app2it/app2it/releases). It's an early release, so expect changes before 1.0.
 
 ## Evaluate it
 
@@ -22,8 +22,6 @@ For people deploying apps: [getting started](/docs/users/getting-started/), [you
 ## Run it
 
 For the platform team: [installing](/docs/administrators/install/), [AWS permissions](/docs/administrators/aws-permissions/), [single sign-on](/docs/administrators/sso/), [users and audit](/docs/administrators/users/) and [more](/docs/administrators/).
-
-These two sets describe steps you can follow once the code is released.
 
 ## Get in touch
 

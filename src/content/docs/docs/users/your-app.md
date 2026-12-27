@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Your app
 description: The Node server the platform runs, how its entry is chosen, static sites and binaries.
 sidebar:

@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Getting started
 description: Install the CLI, log in, create a project, push, and open the app.
 sidebar:
@@ -11,24 +9,35 @@ You need git, the `app2it` command on your `PATH`, and an API token from the per
 
 ## Install the CLI
 
-There are no published CLI releases yet. Until there are, the CLI is built from the app2it source, so ask your platform team for a build, or build it yourself with Go 1.27.3 or later from a checkout of the source:
+Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-CGO_ENABLED=0 go build -trimpath -o app2it ./cmd/app2it
-install -m 0755 app2it /usr/local/bin/app2it
+version=v0.1.0
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+base=https://github.com/app2it/app2it/releases/download/$version
+
+curl -fLO "$base/app2it-$os-$arch"
+curl -fLO "$base/SHA256SUMS"
+grep " app2it-$os-$arch\$" SHA256SUMS | shasum -a 256 -c - &&
+  sudo install -m 0755 "app2it-$os-$arch" /usr/local/bin/app2it
 app2it version
 ```
 
-:::note[Coming with the public release]
-When the app2it source is published, each release will include signed CLI builds for macOS and Linux, on both arm64 and amd64, and two easier ways to install:
+The checksum line must say `OK`. On Linux without `shasum`, use `sha256sum -c -`.
 
-- An install script, which checks the download against the release checksums before installing.
-- A Homebrew tap: `brew install app2it/tap/app2it`.
+**To check who made the release too,** install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 2.6 or later, download `SHA256SUMS.sigstore.json` from the same release, and run:
 
-This page will give the exact commands then.
-:::
+```bash
+curl -fLO "$base/SHA256SUMS.sigstore.json"
+cosign verify-blob --new-bundle-format --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/app2it/app2it/.github/workflows/release.yml@refs/tags/$version" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+```
 
-To upgrade, build and install the newer version the same way. To uninstall, delete the binary and `credentials.json` (below), and on macOS the `app2it` entry in the Keychain. The CLI talks only to the API URL you log in to; it sends no telemetry.
+You can also build it from a checkout of the source, with Go 1.27.5 or later: `CGO_ENABLED=0 go build -trimpath -o app2it ./cmd/app2it`.
+
+To upgrade, install the newer version the same way. To uninstall, delete the binary and `credentials.json` (below), and on macOS the `app2it` entry in the Keychain. The CLI talks only to the API URL you log in to; it sends no telemetry.
 
 ## Log in
 
@@ -53,7 +62,7 @@ on servers and in containers, it keeps the token in `credentials.json`, readable
 
 That file always holds the instance's address. A token already saved in the file moves into the
 Keychain or Secret Service the next time you run a command. Set `APP2IT_TOKEN_STORE=file` to keep it in
-the file. A login saved under the earlier `appit` folder keeps working.
+the file.
 
 **Logging out.** `app2it logout` revokes the token, so it stops working everywhere, and removes it from
 this machine. `--keep-token` removes it without revoking it. If you haven't logged in anywhere, commands say so, and tell you to run `app2it login <your platform domain>`.

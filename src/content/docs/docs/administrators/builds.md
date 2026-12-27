@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Disposable EC2 builds
 description: Run each build on a disposable EC2 instance behind a filtering proxy.
 sidebar:
@@ -36,7 +34,7 @@ Amazon Linux runtime used by Lambda for native dependencies.
    scripts/prepare-build-ami.sh /path/to/build-agent-linux-arm64 <verified-sha256>
    ```
 
-3. Review the image: the `appit-build` account has no sudo access, extra
+3. Review the image: the `app2it-build` account has no sudo access, extra
    groups, AWS credentials or other projects' data; the agent is root-owned;
    Node/npm/corepack resolve from the fixed PATH. No service should expose
    another management interface. Remove image-builder credentials and keys,
@@ -173,7 +171,9 @@ For a manually managed controller, configure:
 | `BUILD_TIMEOUT` | Whole build including VM startup and transfers, at most 1h |
 
 VM CPU and memory are bounded by the selected instance type; `BUILD_CPUS`
-and `BUILD_MEMORY` apply to the container executor. The guest volume bounds
+and `BUILD_MEMORY` apply to the container executor. Set the memory limit
+with the `build_memory` Terraform variable (default `4G`); on a smaller host
+such as `t4g.medium`, use `2G`. The guest volume bounds
 actual disk growth; archive limits bound imported/exported file content and
 file count. Shared `BUILD_CACHE_DIR` is refused. `BUILD_CONCURRENCY` is the
 controller's worker count. Within it, quotas limit builds per organization
@@ -224,7 +224,7 @@ roles, under the restricted installer and real controller credentials:
 - A real app built on a disposable VM (37–56 s including launch; 91 npm
   packages through the proxy), deployed and responded through its app URL.
 - Inside the build: metadata returned 403 for token, data and credentials;
-  no AWS variables or credential files; user `appit-build` without groups.
+  no AWS variables or credential files; user `app2it-build` without groups.
 - No direct Internet, IPv6, controller API/Git, Aurora, Secrets Manager
   endpoint or proxy SSH; the proxy allowed only the registry and refused
   other hosts, private IPs, metadata (CONNECT and plain HTTP).

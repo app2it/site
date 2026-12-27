@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Security settings
 description: Encryption keys, preview link signing, and what stays your responsibility.
 sidebar:

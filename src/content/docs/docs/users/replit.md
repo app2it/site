@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Building in Replit
 description: Build an app in Replit and publish it to app2it through GitHub.
 sidebar:

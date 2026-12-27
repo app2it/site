@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Organizations, teams and access
 description: Organizations, teams, project roles and tokens for CI.
 sidebar:

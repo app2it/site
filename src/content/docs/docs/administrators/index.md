@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Administrators
 description: Guides for the platform team that installs and runs app2it.
 sidebar:

@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Usage analytics
 description: Where usage figures come from, and the permission they need.
 sidebar:

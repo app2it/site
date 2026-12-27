@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Deploying from GitHub
 description: Deploy from a connected GitHub repository, with commit statuses and pull request comments.
 sidebar:

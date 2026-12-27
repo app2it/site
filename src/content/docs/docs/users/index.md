@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Using app2it
 description: Guides for people who build and deploy apps on app2it.
 sidebar:

@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Deploy checks
 description: The secrets, sign-in and owner checks, their modes, limits and overrides.
 sidebar:

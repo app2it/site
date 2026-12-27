@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: App inventory
 description: One view of every app on the installation, and what needs attention.
 sidebar:

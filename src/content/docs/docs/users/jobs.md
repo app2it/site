@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Scheduled jobs
 description: Schedules that call your app, how to check their signatures, and run history.
 sidebar:

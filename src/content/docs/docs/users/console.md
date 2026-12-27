@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Web console
 description: Manage projects, deploys, access and administration in the browser.
 sidebar:

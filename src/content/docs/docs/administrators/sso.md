@@ -1,6 +1,4 @@
 ---
-banner:
-  content: "The code isn't public yet. These steps apply once it's released."
 title: Single sign-on
 description: Connect your OpenID Connect identity provider so people sign in to the console, CLI and protected apps with your existing accounts.
 sidebar:
@@ -17,9 +15,15 @@ remove accounts from your provider as well, set up [SCIM provisioning](/docs/adm
   (`SSO_CLI_TOKEN_TTL`). Your provider sees only a normal browser sign-in, so no extra Okta product
   is needed.
 - **Who can sign in:** only people who already have an app2it account, created by an admin or by
-  [SCIM provisioning](/docs/administrators/scim/). The first sign-in matches the account by **verified** email address
-  and links the provider's user ID to it; later sign-ins use that ID, so a changed email address keeps
-  working. Disabled and deleted users are refused.
+  [SCIM provisioning](/docs/administrators/scim/). The first sign-in finds the account by the provider's user ID, then
+  links that ID to it; later sign-ins use the ID, so a changed email address keeps working. The ID is
+  known when Okta provisioned the account over SCIM (Okta sends its user ID as `externalId`) or when an
+  admin linked it with `app2it admin link-sso`. Otherwise the first sign-in matches a **verified** email
+  address. Disabled and deleted users are refused.
+- **Okta and unverified email:** Okta reports `email_verified: false` for users an admin created with a
+  password, until they verify their address. Those users can't match by email. Provision them over SCIM,
+  or link them: `app2it admin link-sso <email> --subject <Okta user ID>` (the ID starting with `00u`,
+  in the address of the user's page in the Okta admin console).
 - Personal API tokens (`app2it tokens create`) keep working for CI.
 
 ## Recommended setup: one Okta app for sign-in and provisioning
@@ -34,10 +38,9 @@ Assigning a person or group to that one app is then the only step to give someon
 removing the assignment takes it away. Set up the app on this page, then turn on provisioning in
 [SCIM provisioning](/docs/administrators/scim/#2-connect-okta).
 
-**Testing status:** a real Okta org has been tested with two apps, one for sign-in and a separate one
-for SCIM. The one-app setup uses the same app2it endpoints, and its live test is scheduled. Until it's
-recorded under [Limits](/docs/administrators/scim/#limits), the two-app setup remains the fallback if your org can't add
-SCIM to an OIDC app.
+**Testing status:** both setups have passed live tests against a real Okta org: two apps in October,
+and one app (built in the OIN Wizard, below) on November 22. Keep the two-app setup as the fallback
+if your org can't add SCIM to an OIDC app.
 
 Other OpenID Connect providers work for sign-in. SCIM is tested with Okta.
 
@@ -58,6 +61,14 @@ SCIM. An OIDC app made in the Classic experience can't, and can't be converted, 
    Catalog → Private apps**). People are assigned to the instance.
 6. Assign the people, or groups, who may use app2it, to the instance.
 7. Note the instance's **client ID** and **client secret**.
+
+**If your org has no Integration Wizard** (some developer and integrator orgs don't), the **OIN
+Wizard** does the same job: **Applications → Your OIN Integrations → Build new OIN integration**,
+with **OIDC** and **SCIM 2.0**. Enter the same redirect URI and SCIM base URL, and set the sign-in
+initiate URL to `https://api.<domain>/auth/login`. Under the SCIM settings, declare the provisioning
+features (create users, update user attributes, deactivate users, and group push). The app instance
+only offers what the integration declares. Then test the integration and use its **test instance**;
+you don't need to submit it to the Okta Integration Network. This is the setup tested on November 22.
 
 **Sign-in only (Classic):** **Applications → Create App Integration → OIDC - OpenID Connect → Web
 Application**, grant type Authorization Code, the same redirect URI, then steps 6 and 7. Use this for
@@ -138,7 +149,7 @@ before the console existed need one Terraform apply to add those rules.
 
 ```bash
 app2it login <your platform domain>
-app2it admin audit        # user.signin and device.approve events
+app2it admin audit        # user.signin, user.signin.refused and device.approve events
 ```
 
 ## Limits

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 // Every page in the sitemap, so new guides are covered automatically.
 const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
-const pages = [...sitemap.matchAll(/<loc>https:\/\/www\.app2it\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
+const pages = [...sitemap.matchAll(/<loc>https:\/\/app2it\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -53,18 +53,17 @@ test('covers every guide', () => {
   expect(pages.filter((path) => path.startsWith('/docs/')).length).toBeGreaterThanOrEqual(41);
 });
 
-test('user and administrator guides say the code is not public yet', async ({ page }) => {
-  for (const path of pages.filter((p) => /^\/docs\/(users|administrators)\//.test(p))) {
+test('nothing says the code is unreleased', async ({ page }) => {
+  for (const path of pages) {
     await page.goto(path);
-    await expect(page.locator('.sl-banner')).toContainText("The code isn't public yet");
+    await expect(page.locator('body')).not.toContainText(/code isn't public|once the code is released/i);
   }
 });
 
-test('says the code is not public yet, and offers no install command', async ({ page }) => {
+test('the project status links to the release', async ({ page }) => {
   for (const path of ['/', '/for-it/', '/security/', '/cost/']) {
     await page.goto(path);
-    await expect(page.locator('.notice')).toContainText("The code isn't public yet");
-    await expect(page.locator('body')).not.toContainText(/npm install|brew install|curl -/);
+    await expect(page.locator('.notice a[href="https://github.com/app2it/app2it/releases"]')).toBeVisible();
   }
 });
 
