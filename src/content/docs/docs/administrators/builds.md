@@ -11,7 +11,10 @@ plan, provisions opt-in databases, validates the returned workspace, packages
 the release and deploys it. Build startup and both workspace transfers count
 against `BUILD_TIMEOUT` (default 15 minutes, maximum one hour).
 
-**Status:** off by default. It passed one test on real AWS in October 2026, on a
+For a VM per build with no image or proxy to run, but open internet access, see
+[CodeBuild builds](/docs/administrators/builds-codebuild/).
+
+**Status:** off by default. To use it on a new installation, set `enable_codebuild_builds = false` first. It passed one test on real AWS in October 2026, on a
 temporary installation with private images and the filtering proxy; see
 [Tested on AWS](#tested-on-aws). Startup latency and cost come from that one run.
 
@@ -23,6 +26,12 @@ The image must have one root disk named `/dev/xvda`, cloud-init, OpenSSH,
 Node 24, npm and corepack on `/usr/local/bin:/usr/bin:/bin`. Install and pin
 these from trusted, verified sources before preparing the image. Match the
 Amazon Linux runtime used by Lambda for native dependencies.
+
+Projects can choose Node 26. To build them, also install it in
+`/opt/app2it/node26`, so that `/opt/app2it/node26/bin/node` exists. Without it,
+those projects' builds stop with a message saying the image has no Node 26; other
+projects aren't affected. An image needs the `build-agent` from the same release
+or later. This part hasn't been tested on AWS.
 
 1. Obtain `build-agent-linux-arm64` from a signed app2it release. Verify the
    release signature and its SHA256SUMS using the release guide; a checksum

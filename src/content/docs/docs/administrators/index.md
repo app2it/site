@@ -17,6 +17,7 @@ These guides are for the platform team that installs and runs app2it in its AWS 
 | Set up organizations, teams and CI tokens | [Organizations, teams and access](/docs/administrators/access/) |
 | Choose the deploy checks | [Deploy checks](/docs/administrators/deploy-checks/) |
 | Connect GitHub | [GitHub integration](/docs/administrators/github/) |
+| Run each build in its own VM, with nothing to manage | [CodeBuild builds](/docs/administrators/builds-codebuild/) |
 | Run builds on disposable EC2 instances | [Disposable EC2 builds](/docs/administrators/builds/) |
 | Watch platform health | [Platform health](/docs/administrators/health/) |
 | See every app, its owner, sign-in and checks | [App inventory](/docs/administrators/app-inventory/) |

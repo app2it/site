@@ -28,7 +28,7 @@ You can [read the script](https://app2it.com/install.sh) first. Set `APP2IT_VERS
 Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-version=v0.1.0
+version=v0.2.0
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 base=https://github.com/app2it/app2it/releases/download/$version
@@ -164,7 +164,7 @@ A deployment made before rollback support recorded its entry file is rebuilt fro
 
 One deploy per project runs at a time. The states are `QUEUED`, `BUILDING`, `DEPLOYING`, then `READY` or `FAILED`.
 
-The platform builds in a Linux arm64 container with Node 24, the same runtime as production. Native addons need a linux-arm64 prebuild. The image has no compiler.
+The platform builds on Linux arm64 with the same Node version as production: 24, or [26 if you choose it](/docs/users/your-app/#node-version). Native addons need a linux-arm64 prebuild. Don't count on a compiler being there.
 
 A warning in the build log does not fail the deploy. The line about `process.env.PORT` means the scanner did not find that string in the source you pushed. The app still has to listen on that port. Details are in [Your app](/docs/users/your-app/).
 
@@ -176,7 +176,7 @@ app2it projects delete my-app --confirm my-app --reason "replaced by my-app-v2"
 ```
 
 Only the project's owner (or an admin) can delete it. The name is free again
-immediately. Within a few minutes app2it removes the app, its previews, scheduled
+immediately. Within about ten minutes app2it removes the app, its previews, scheduled
 jobs, environment variables, release bundles and git repository. The deletion,
 with its reason, stays in the audit log. Bundles and the repository's backup
 remain recoverable by your platform team for 30 days.

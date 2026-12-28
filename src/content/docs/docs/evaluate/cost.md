@@ -50,6 +50,7 @@ Hourly prices use 730 hours a month. Monthly prices are converted at 30.4 days a
 
 | Feature | What it adds | List price |
 |---|---|---|
+| CodeBuild builds (on in new installations) | One MicroVM per build, billed for at least a minute | About $0.0025 a minute, up to about $0.01 at its peak size |
 | Disposable EC2 builds | One `m7g.large` instance per build, for the build's length, plus its disk | $0.0816 an hour, about $0.0014 per build-minute |
 | The filtering build proxy | One `t4g.small` instance, running all the time | $0.0168 an hour, about $0.40 a day |
 | Per-project runtime roles | IAM roles | No charge |
@@ -69,6 +70,7 @@ Each example adds to the base platform, and states its assumptions.
 | Logs | Apps and builds write 1 GB of logs a day, kept for a month | About $0.50 a day to ingest, plus about $0.90 a month to store |
 | A growing database | 20 GB of app data | About $2 a month in storage |
 | Busy databases | Load keeps Aurora at 2 ACUs during an 8-hour workday | About $1.44 a day more than the minimum |
+| Builds on CodeBuild | 50 builds a day, about 2 minutes each | About $0.25 to $1 a day |
 | Builds on EC2 | 50 builds a day, about 2 minutes each | About $0.14 a day, plus disk |
 
 App2it's usage estimate uses default compute prices that admins can override, so treat the test-app figure as an estimate, not an invoice.
@@ -80,7 +82,7 @@ App2it's usage estimate uses default compute prices that admins can override, so
 - **Log volume,** at $0.50 per GB ingested. A chatty app can cost more in logs than in compute.
 - **How long logs are kept.** App logs are kept for 90 days by default, and longer retention costs more to store.
 - **Apps kept busy all day,** because an environment exists, and is billed for memory, while it's serving traffic.
-- **Build traffic** through the NAT gateway, and EC2 builds if you turn them on.
+- **Build traffic** through the NAT gateway, if builds run on the host, and CodeBuild or EC2 build time if they don't.
 
 ## Keeping it down
 
@@ -91,7 +93,7 @@ App2it's usage estimate uses default compute prices that admins can override, so
 | Use a smaller host | `control_plane_instance_type`, such as `t4g.medium` (4 GiB), with `build_memory = "2G"` | Slower builds, and a build that needs more than 2 GiB fails. The host is burstable, so long busy periods slow down |
 | Use a NAT instance | `database_nat_instance_type = "t4g.nano"`, with a `nat` profile in the installer's `compute_profiles` | About $6 a month instead of about $37 for the NAT gateway and its address. One small instance carries all outbound traffic and doesn't recover by itself: if it stops, builds, sign-in and app calls to public services fail until it's started again |
 | Drop the Secrets Manager endpoint | `enable_secrets_endpoint = false` (needs NAT) | Saves about $22 a month. The host reaches Secrets Manager over its public endpoint through NAT, still over TLS and still checked by IAM |
-| Keep builds in containers | The default | Builds share the host. See [isolation](/docs/security/isolation/) |
+| Run builds in containers | `enable_codebuild_builds = false` | Builds share the host. See [isolation](/docs/security/isolation/) |
 | Limit projects and builds | Organization and platform quotas | Builders may need to ask for more |
 | Shorten log retention | `app_log_retention_days` for app logs, 90 days by default; `audit_log_retention_days` for the audit export, 400 days by default | Less history for investigations. Keep the audit export as long as your policy requires |
 | Stop the installation between uses | `scripts/idle.sh stop`, then `start` (an administrator's profile) | Apps and the API are down while stopped. Saves the host and database compute; the load balancer, NAT gateway, endpoints and storage still cost money. AWS restarts a stopped database after 7 days |
