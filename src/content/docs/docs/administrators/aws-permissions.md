@@ -18,7 +18,9 @@ with permanent keys. Keep installation and daily operation separate.
 | Installation/upgrade role | Reviewed Terraform changes | Required service actions on this installation's resource names, region, network, buckets, hosted zone and IAM namespace |
 | Controller instance role | Deploy apps, provision logical databases, transfer bundles, launch build VMs | App2it Web Functions only, installation buckets/secrets/keys, approved build parameters, bounded runtime roles |
 | Project runtime role | Running one app | Its two home-region log groups; no resource provisioning |
-| Build VM | Untrusted build scripts | No instance profile or platform AWS credentials; only its source/env and proxy access |
+| Build VM (EC2) | Untrusted build scripts | No instance profile or platform AWS credentials; only its source/env and proxy access |
+| Build service role (CodeBuild) | Given by CodeBuild to each build VM | Writes to the build log group only; build steps are kept from reaching it |
+| Build transfer role (CodeBuild) | Moving one build's files, assumed by the controller | Objects in the transfer bucket, narrowed to one build by a session policy |
 | Filtering proxy | Registry CONNECT service | No instance profile; network access constrained separately |
 | NAT instance (optional) | Outbound internet for the VPC instead of a NAT gateway | No instance profile; accepts traffic only from the VPC |
 
@@ -125,9 +127,10 @@ actions or resources match. Generation then checks that every
 their effect wherever they land, because all policies attach to the same role.
 
 Limits: each managed policy is at most 6,144 characters and the default role
-quota is **10 managed policies**. The example packs into 10 with about 2 KB
-spare. The longest allowed names overflow by about 2 KB into one inline
-policy; inline policies share a 10,240-character limit per role, including
+quota is **10 managed policies**. The example packs into 10 plus one
+inline policy of about 1.5 KB. With the longest allowed names, the inline policy
+is about 6 KB. Without CodeBuild builds, the example needs no inline policy.
+Inline policies share a 10,240-character limit per role, including
 any the customer already has. Set `"use_inline_policy": false` to refuse that,
 or request a higher managed-policy quota and raise `max_managed_policies`
 (up to 20). The installer role should carry no other policies; a customer
@@ -439,6 +442,42 @@ provider has no default tags, so the OAC stack now sets the tag explicitly.
 Replace `--component functions` with `--simulate` for 33 read-only IAM checks.
 Offline checks compare pairs with `scripts/testdata/stacks-authorization.json`
 and match names, resource types and tags in Terraform.
+
+### CodeBuild components
+
+Only needed for [CodeBuild builds](/docs/administrators/builds-codebuild/). The example installer config includes them with
+`"codebuild_builds": true`. Without that line, the generated policies and boundary leave them out.
+`scripts/installer-codebuild-policy.py` emits `codebuild-roles`, `codebuild-storage` and
+`codebuild-project`:
+
+```sh
+python3 scripts/installer-codebuild-policy.py \
+  --account-id 123456789012 --region us-east-1 --environment prod \
+  --platform-boundary-arn arn:aws:iam::123456789012:policy/app2it-prod-platform-boundary \
+  --component codebuild-roles > installer-codebuild-roles.json
+```
+
+**Roles.** `<name>-build-service` and `<name>-build-transfer` can be created and changed only with the
+platform boundary attached. Only the service role can be passed, and only to CodeBuild.
+
+**Storage and logs.** Buckets named `<name>-builds-*` and the log group `/<name>/builds`. The installer
+can't read a build's files or logs.
+
+**Project.** `<name>-builds` can be created, changed and deleted only through the CloudFormation stack
+`<name>-codebuild`, which has no service role. The installer can't start builds. IAM doesn't constrain the
+template's contents. A stack is used because the Terraform provider doesn't support this kind of project yet.
+
+**Deletion.** Unlike the other components, these allow deleting everything they create, so that you can turn
+the feature off without the security admin. All of it is temporary build data.
+
+**Boundary.** `boundary-policy.py` reads the same setting. The platform boundary then also allows starting,
+stopping and reading builds in this one project, and assuming the transfer role. It allows no other
+CodeBuild or STS action.
+
+The example config packs into 10 managed policies and a 1.5 KB inline policy. Replace
+`--component` with `--simulate` for 31 read-only IAM checks. They pass against the packed policies, which
+have no Access Analyzer findings. An installation used this
+grant in December 2026 to turn the feature on, off and on again.
 
 ### KMS key and named-secret component
 

@@ -118,7 +118,7 @@ import Base from '../layouts/Base.astro';
             </ul>
           </div>
         </div>
-        <p class="fineprint">Passing means these mistakes weren't found, not that an app is secure or compliant. Admin overrides need a reason and are audited. Builds run in containers with an egress firewall; disposable EC2 builds are optional.</p>
+        <p class="fineprint">Passing means these mistakes weren't found, not that an app is secure or compliant. Admin overrides need a reason and are audited. In new installations each build runs in its own CodeBuild VM. Build code can reach the public internet; disposable EC2 builds limit it to approved registries.</p>
       </section>
 
       <section id="install" aria-labelledby="install-h">
@@ -137,7 +137,8 @@ import Base from '../layouts/Base.astro';
           <li><strong>14 of 14</strong><span>Attempts to change the installer's own permissions or the boundaries were denied. November 2026.</span></li>
           <li><strong>282 of 282</strong><span>IAM simulator cases gave the expected decision, using synthetic context. November 2026.</span></li>
           <li><strong>27 of 27</strong><span>Forbidden actions were denied in the first restricted install. October 2026.</span></li>
-          <li><strong>Isolated builds</strong><span>Metadata blocked, with no credentials or direct egress inside the build guest. October 2026.</span></li>
+          <li><strong>CodeBuild builds</strong><span>A build that tried to escape couldn't reach the VM's credentials, metadata, private addresses or other processes. December 2026.</span></li>
+          <li><strong>Disposable EC2 builds</strong><span>Metadata blocked, with no credentials or direct egress inside the build guest. October 2026.</span></li>
         </ul>
       </section>
 
@@ -147,7 +148,7 @@ import Base from '../layouts/Base.astro';
           <ul>
             <li><strong>This is an early release:</strong> expect changes before 1.0.</li>
             <li><strong>No independent audit:</strong> no third party has done a penetration test or audit.</li>
-            <li><strong>Builds differ from running apps:</strong> builds run in containers on the control-plane host by default, unless you turn on disposable EC2 builds.</li>
+            <li><strong>Builds differ from running apps:</strong> in new installations each runs in its own CodeBuild VM. Installations from v0.1.0 use containers on the control-plane host until you change that.</li>
             <li><strong>Previews use production data:</strong> a preview shares its project's database and variables, so a preview link grants the same data access as the live app.</li>
             <li><strong>One control-plane host:</strong> no high availability yet. By design, live apps are served by Lambda and CloudFront rather than the host, but sign-in, deploys, management and scheduled jobs depend on it. We haven't tested a host outage.</li>
             <li><strong>No logged hard delete or project export yet.</strong></li>

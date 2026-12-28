@@ -59,19 +59,19 @@ Select the diagram to open it full size.
 | API, console and CLI endpoints | Everything builders and admins do, with a bearer token or a sign-in session |
 | Sign-in, access rules and audit | Single sign-on, SCIM, roles, app grants, and the append-only audit log |
 | Git server | Receives pushes over HTTPS, as a separate unprivileged user, and backs repositories up to S3 |
-| Deploy checks and builds | Runs the three checks, then builds in a restricted container, or a disposable EC2 instance if you choose |
+| Deploy checks and builds | Runs the three checks, then builds in a CodeBuild MicroVM. Builds can use a restricted container on the host or a disposable EC2 instance instead |
 | Jobs, health and logs | Calls apps on their schedules, checks the platform's own health, and streams logs to the CLI and console |
 
 ## What happens on a deploy
 
-[![Sequence diagram of a deploy, across the builder or agent, the Git server, the control plane, a build container, S3, Lambda Web Functions, CloudFront and people using the app. The steps are described in the list below.](/docs/images/deploy-sequence.svg)](/docs/images/deploy-sequence.svg)
+[![Sequence diagram of a deploy, across the builder or agent, the Git server, the control plane, a build VM, S3, Lambda Web Functions, CloudFront and people using the app. The steps are described in the list below.](/docs/images/deploy-sequence.svg)](/docs/images/deploy-sequence.svg)
 
 Select the diagram to open it full size.
 
 1. **Push.** A builder or agent runs `git push app2it main` over HTTPS with their token. `app2it deploy` and a push to a connected GitHub repository work too.
 2. **Queue.** The Git server tells the control plane about the new commit, and a deployment is queued.
 3. **Check.** The control plane runs the [deploy checks](/docs/security/checks/) before any of the app's code. In block mode, a failure stops here.
-4. **Build.** A container installs dependencies and runs the app's build. It has no capabilities, its network is firewalled, and it can't reach the database.
+4. **Build.** An isolated VM or container installs dependencies and runs the app's build. It has no capabilities, its network is restricted, and it can't reach the database.
 5. **Package.** The control plane checks what came back and packages a bundle.
 6. **Upload.** The bundle goes to S3.
 7. **Create.** Lambda gets a new revision, with the project's settings and database URL, behind the private next endpoint.
