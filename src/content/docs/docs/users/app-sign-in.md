@@ -7,8 +7,11 @@ sidebar:
 
 App sign-in puts your company's single sign-on in front of an app. When it's
 on, visitors sign in before they reach the app, and only the people and teams
-you grant get in. Your app receives the signed-in user with every request. It
-is off for every project until a project owner turns it on.
+you grant get in. Your app receives the signed-in user with every request.
+
+**It's on for every new project** if your installation has single sign-on, and
+only the project's owner can open the app until it's shared. Older
+projects keep the setting they had.
 
 It works on installations that use CloudFront routing and serve the control
 plane at `api.<platform domain>`. These examples use `apps.example.com`.
@@ -35,7 +38,9 @@ who may manage the project.
   lowercase letter, then up to 39 lowercase letters, digits, `_` or `-`. It
   reaches the app. **Remove** deletes a grant.
 
-While an app is protected and has no grants, only project members can sign in.
+While an app is protected and has no grants, only its owner and the teams with
+access to the project can open it. Platform admins and organization owners can
+manage the project, but must give themselves a grant to open the app.
 
 ### With the CLI
 
@@ -47,6 +52,18 @@ app2it protect on
 app2it protect revoke --user ada@example.com --role admin   # use the same role
 app2it protect off                                  # asks first; --yes in scripts
 ```
+
+**Making an app public:** `app2it protect off` lets anyone with the link in.
+Your installation may require sign-in on every app. Then add a reason, such as
+`app2it protect off --reason "public status page"`:
+
+- It asks the platform admins. The app stays private until one approves, and
+  `app2it protect` shows that it's waiting. `app2it protect on` withdraws it.
+- If you are a platform admin, the app becomes public at once.
+
+Turning sign-in on or off can take about a minute to reach every visitor. After
+`app2it protect on`, wait that long before you treat an app that was public as
+private. A new app is private from its first deploy.
 
 Each command acts on the current project: `--project`, `$APP2IT_PROJECT` or
 the `app2it` Git remote.
@@ -105,11 +122,11 @@ responses (`GET /api/projects` and `GET /api/projects/<slug>`) include
 ## Reading the user in your app
 
 Your app receives the user in the `App2it-Identity` header, a token signed by
-app2it. **Never trust that header without verifying it.** The app2it SDK for
-Node verifies it for you. It has no dependencies and works on Node 24
-and 26, the versions app2it runs.
+app2it. **Never trust that header without verifying it.** The app2it SDK
+verifies it for you, in Node (below) and in [Python](#python).
 
-The SDK isn't published to a registry yet. Copy it into your app:
+The Node SDK has no dependencies and works on Node 24 and 26, the versions
+app2it runs. It isn't published to a registry yet. Copy it into your app:
 
 ```bash
 npm --prefix <app2it checkout>/sdk/node ci --ignore-scripts && npm --prefix <app2it checkout>/sdk/node run build
@@ -149,9 +166,38 @@ withdraws in an emergency stops working within that time.
 through a team. Project members who reach the app only through their project
 role get `["user"]`.
 
+[Scheduled jobs](/docs/users/jobs/#apps-that-use-app-sign-in) have no user. The middleware lets them through only when app2it
+signed the call.
+
 app2it sets three variables on every deployment, so the SDK needs no
 configuration: `APP2IT_PROJECT_ID`, `APP2IT_ISSUER` and `APP2IT_JWKS_URL`. Names
 starting with `APP2IT_` are reserved ([Configuration](/docs/users/configuration/)).
+
+### Python
+
+Copy [`sdk/python/app2it_auth.py`](https://github.com/app2it/app2it/blob/main/sdk/python/app2it_auth.py) into your app,
+and add `cryptography` to its packages. `verify` returns the same five results.
+
+```python
+from app2it_auth import App2itAuth, ASGIMiddleware, WSGIMiddleware
+
+# FastAPI and Starlette: request.state.app2it_user, or 401 / 503
+app.add_middleware(ASGIMiddleware)
+
+# Flask: request.environ["app2it.user"], or 401 / 503
+app.wsgi_app = WSGIMiddleware(app.wsgi_app)
+
+# Django, in wsgi.py: request.environ["app2it.user"], or 401 / 503
+application = WSGIMiddleware(get_wsgi_application())
+
+# Or check one request yourself. Create App2itAuth once: it keeps the signing keys.
+auth = App2itAuth()
+result = auth.verify(request.headers)
+if result.status == "user":
+    print(result.user.id, result.user.email, result.user.name, result.user.roles)
+```
+
+`verify` may fetch the signing keys. In async code, call it with `await asyncio.to_thread(auth.verify, request.headers)`.
 
 ### In the browser
 
@@ -166,7 +212,7 @@ starting with `APP2IT_` are reserved ([Configuration](/docs/users/configuration/
 
 ## Limits
 
-- The SDK is for Node. Other runtimes can verify the token with any JWT library
+- The SDK is for Node and Python. Other languages can verify the token with any JWT library
   that supports ES256: check the signature against the platform's published keys, the issuer, the audience for your project, and the expiry.
 - Protection covers the whole app. There are no per-path rules or public
   paths.

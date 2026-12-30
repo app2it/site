@@ -109,6 +109,17 @@ A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to
 
 The project's default branch is `main`.
 
+**Only you can open a new app** until you share it, on installations with single sign-on:
+
+```bash
+app2it protect grant --user ada@example.com        # one person
+app2it protect grant --team support                # a team
+app2it protect off --reason "public status page"   # anyone with the link
+```
+
+Your installation may require an administrator to approve a public app. The last command then sends the request. See
+[App sign-in](/docs/users/app-sign-in/).
+
 ## Deploy
 
 Commit, then push the default branch:
@@ -117,9 +128,11 @@ Commit, then push the default branch:
 git push app2it main
 ```
 
-That push stores the commit and queues a deploy. The reply includes the deployment id. It does not wait for the build.
+That push stores the commit and queues a deploy. The reply includes the deployment id. It does not wait for the build, so a push that
+succeeds can still fail to deploy. Follow it until it's live:
 
 ```bash
+app2it deployments --watch     # follow the newest deploy; fails if the deploy fails
 app2it deployments              # recent deploys
 app2it logs <deployment-id>     # saved build log
 app2it logs -f --source all     # follow the latest deploy; Ctrl-C stops following
@@ -127,7 +140,7 @@ app2it logs -f --source all     # follow the latest deploy; Ctrl-C stops followi
 
 `app2it deploy` releases a commit that is already pushed. With no arguments that is the tip of `main`. It does not upload uncommitted files. In a terminal it shows progress until the app is live. Press `q`, Esc, or Ctrl-C to leave the view. The deploy keeps running. Outside a terminal the command returns once the deploy is queued. Pass `--wait` in CI so a failed deploy exits non-zero. `--detach` always returns once the deploy is queued.
 
-`--source build` is the build log. `--source runtime` is what the app prints while it is serving, and it is the default for `app2it logs -f`. `--source all` is both.
+`--source build` is the build log. `--source runtime` is what the app prints while it is serving, and it is the default for `app2it logs -f`. `--source all` is both. Each line starts with its time, in your time zone, and the build log says who started the deploy.
 
 A finished deploy is `READY`, and the deployments list includes its URL. `FAILED` leaves the current release in place. That includes a release that builds but doesn't start: if its first request fails (for example, it doesn't listen within about nine seconds), app2it puts the previous release back and the deploy ends `FAILED` with the reason. If the project has never gone live, nothing is served yet. `SKIPPED` means a newer push was already waiting, so this push was not built.
 
@@ -175,8 +188,6 @@ app2it db destroy --project my-app --confirm my-app   # first, if it has a datab
 app2it projects delete my-app --confirm my-app --reason "replaced by my-app-v2"
 ```
 
-Only the project's owner (or an admin) can delete it. The name is free again
-immediately. Within about ten minutes app2it removes the app, its previews, scheduled
-jobs, environment variables, release bundles and git repository. The deletion,
-with its reason, stays in the audit log. Bundles and the repository's backup
-remain recoverable by your platform team for 30 days.
+Only the project's owner (or an admin) can delete it. Cleanup takes about ten
+minutes, and then the name can be used again. To keep a copy first, and to see
+what stays in backups, read [Export or delete a project](/docs/users/export-delete/).

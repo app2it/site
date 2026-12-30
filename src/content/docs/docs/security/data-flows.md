@@ -19,11 +19,12 @@ Select the diagram to open it full size.
 | From | To | What | Protection |
 |---|---|---|---|
 | Builders and agents | Load balancer, then the control plane | Code, commands and API tokens | HTTPS with TLS 1.2 or later; WAF rate limits; allow-listed paths |
-| People using apps | CloudFront | App requests and sign-in cookies | HTTPS; cookies sealed and bound to one app's host |
+| People using apps | CloudFront | App requests and sign-in cookies | HTTPS; WAF rate limit and rules, unless turned off; cookies sealed and bound to one app's host |
 | CloudFront | The app's function | The request, plus who the visitor is | Signed by CloudFront; identity token signed with ES256, lasting at most 15 minutes |
 | Your identity provider | The control plane | Sign-in results and SCIM changes | OIDC with PKCE and a nonce; SCIM with an expiring bearer token |
 | The control plane | Aurora | Platform data | TLS with certificate verification; settings envelope-encrypted with KMS; tokens stored as hashes |
 | The control plane | Lambda | The bundle, settings and database URL | AWS APIs over HTTPS |
+| The control plane | The live app's function | [Scheduled job](/docs/users/jobs/) calls | HTTPS, signed with the control plane's AWS role; each call also carries a signature the app checks |
 | Apps | Their own database | Queries | TLS with certificate verification; one database role per project |
 | Apps and builds | CloudWatch Logs | Logs | Within your account |
 | The control plane | CloudWatch Logs | The audit log, within 30 seconds | Your KMS key; the host can write but not delete |
@@ -50,6 +51,7 @@ Your identity provider and any registries or services you connect are outside th
 |---|---|
 | Settings and database URLs | Customer-managed KMS key, envelope encryption, rotation on |
 | Repository backups and the exported audit log | Customer-managed KMS key, yours or one the install creates, rotation on |
+| Apps' settings in Lambda, and builds' files | Customer-managed KMS key that only app2it and Lambda may use, rotation on |
 | Aurora | Encrypted; you can set your own key on new installs |
 | Build bundles | SSE-S3, because Lambda reads them directly |
 | Host disk | Encrypted EBS |
@@ -61,7 +63,9 @@ TLS 1.2 or later at the load balancer and CloudFront, TLS to Aurora with verific
 
 ## Things reviewers should know
 
-- **Secrets reach the running app as Lambda environment variables.** Anyone in the AWS account with permission to read a function's configuration can read them, so limit that access.
+- **Secrets reach the running app as Lambda environment variables.** They're encrypted with a key that only app2it and Lambda may use, so permission to read a function doesn't show them. An AWS administrator could change that key's policy, which CloudTrail records.
 - **Previews use production data.** A preview shares its project's database and settings.
 - **Audit events and logs hold no secret values, tokens or database URLs.** Settings changes record key names only.
-- **Deleting data is limited today.** Project databases are deleted on request with confirmation, and users are soft-deleted. There's no logged hard delete or project export yet.
+- **Deleted projects stay in backups for a while:** 30 days for code and release bundles, and 7 days for databases. An administrator can remove the first two sooner. See [Deleted projects](/docs/administrators/deleted-projects/).
+- **Deleted users keep their name and email address until an administrator [erases them](/docs/administrators/users/#erasing-personal-data).** The audit log names people by ID, so it stays complete.
+- **An export leaves your AWS account.** A project's owner can download its code and database. Each export is in the audit log.

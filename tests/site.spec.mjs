@@ -72,8 +72,8 @@ test('the cost table adds up to the stated total', async ({ page }) => {
   const cells = await page.locator('tbody td.num').allTextContents();
   const sum = cells.reduce((total, cell) => total + Number(cell.replace('$', '')), 0);
   const total = Number((await page.locator('tfoot td.num').textContent()).replace('$', ''));
-  expect(sum.toFixed(2)).toBe(total.toFixed(2));
+  expect(Math.abs(sum - total)).toBeLessThan(0.015); // each line is rounded
   await page.goto('/');
-  await expect(page.locator('#cost')).toContainText('As little as about $7 a day');
+  await expect(page.locator('#cost')).toContainText('About $41 a month for a small setup, or $7 a day');
   await expect(page.locator('#cost a[href="/cost/"]').first()).toBeVisible();
 });

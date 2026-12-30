@@ -7,6 +7,8 @@ sidebar:
 
 app2it runs one Node process per project, on arm64: Node 24, or [Node 26 if you choose it](#node-version). The process is a normal HTTP server. The platform imports your entry file. It does not run a shell command such as `npm start`.
 
+[Python apps](/docs/users/python/) run on their own runtime, and this page is mostly about Node.
+
 Two other kinds of project run on the same Node process, with an entry file app2it adds: [static sites](#static-sites) and [binaries](#binaries) built for linux/arm64 (Go, Rust).
 
 ## A server that deploys
@@ -52,6 +54,34 @@ The entry is chosen in this order:
 4. `server.js`, then `index.js`, then `app.js`
 
 The entry has to be a file inside the project. The check happens after the build, so `dist/server.js` is valid when your build creates it. Put the text `process.env.PORT` in a source file that you commit. The warning scan runs before the build and only sees `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, and `.cts` files outside `node_modules`.
+
+## Security headers
+
+app2it adds browser security headers to your app's responses, unless your administrator turned them off:
+`Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `X-XSS-Protection` and
+`X-Content-Type-Options: nosniff`. If your app sends one of these itself, yours is used, except for the last.
+
+- **To show your app inside a page on another site,** send a header that names the site:
+
+  ```js
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://intranet.example.com");
+  ```
+
+  Browsers then ignore `X-Frame-Options`.
+- **Send the right `Content-Type`,** for example `text/javascript` for scripts. With `nosniff`, browsers refuse scripts and
+  styles sent as another type.
+- **Consider your own Content Security Policy.** app2it doesn't add one, because it depends on what your app loads.
+
+## If visitors get a 429 or 403
+
+A web firewall stands in front of apps, unless your administrator turned it off. When it stops a request, your app never
+sees it, so your app's log shows nothing.
+
+- **429 with "Too many requests from your network":** more than 10,000 requests in 5 minutes came from one address to your
+  app, or the limit your administrator chose. An office can share one address. Look for a page that polls too often. It
+  clears by itself within minutes once the requests slow down.
+- **A CloudFront 403 page** can mean that the request looked like a known attack, or came from an address known for them.
+  If it's a mistake, send your administrator the time and the web address.
 
 ## Node version
 
@@ -104,7 +134,7 @@ dir = "dist"                   # directory to serve (default: the root)
 spa = true                     # unknown HTML paths get index.html
 ```
 
-`[run] type` is `"node"` (the default), `"static"` or `"binary"`; `[run] binary`
+`[run] type` is `"node"`, `"python"`, `"static"` or `"binary"`. Without it, app2it decides from your files; `[run] binary`
 names the executable of a binary project.
 
 `[build] command` runs with `sh -c` in the isolated build. `[database]` is described in [Databases](/docs/users/databases/).
@@ -120,6 +150,8 @@ async function readBody(req) {
   return Buffer.concat(chunks);
 }
 ```
+
+One file in a push can be up to 100 MB, and a push up to 512 MB. Keep large data in storage outside Git.
 
 WebSocket upgrades are not available. A long-lived response can stream, including server-sent events. A single request is limited to 30 seconds unless the operator has raised that limit. An environment with no traffic for about five minutes goes idle. The next request starts it again, and that request is slower. The deploy log records the time of the first request after traffic switches.
 

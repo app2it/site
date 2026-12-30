@@ -20,7 +20,7 @@ It's free and open source under Apache-2.0: [read the source](https://github.com
 
 - **A hosted service.** You install and run it in your AWS account. Nobody else runs it for you, and no data goes to us.
 - **A tool for writing apps.** It doesn't build anything. People keep using whichever AI tool your organization has approved.
-- **A compliance certificate.** Its deploy checks catch [three specific mistakes](/docs/security/checks/). A pass doesn't make an app secure or compliant.
+- **A compliance certificate.** Its deploy checks catch [four specific mistakes](/docs/security/checks/). A pass doesn't make an app secure or compliant.
 - **A way to see what data an app touches.** The platform doesn't know, and doesn't claim to.
 
 ## Does it fit?
@@ -28,13 +28,13 @@ It's free and open source under Apache-2.0: [read the source](https://github.com
 | It fits when | It doesn't fit when |
 |---|---|
 | You've rolled out AI tools, and internal apps are appearing | You need another cloud; it runs only on AWS |
-| You run on AWS and want these tools in your own account | Your apps need Python, such as Streamlit, or another server runtime |
+| You run on AWS and want these tools in your own account | Your apps need Streamlit, production support for Python (a preview today), or another server runtime |
 | Apps serve tens or hundreds of people | You need high availability for the platform itself; there's one control-plane host per install |
 | Your team can run a small platform | Nobody can own the platform, its upgrades and its AWS bill |
 
 ## What apps can run
 
-Each project runs one Node process on arm64, on Node 24 or 26. Static sites and compiled binaries can run too, through a small launcher that app2it adds.
+Each project runs one Node process on arm64, on Node 24 or 26. Static sites and compiled binaries can run too, through a small launcher that app2it adds. Python 3.15 apps (FastAPI, Flask, Django) can run as a [preview](/docs/users/python/) that an administrator turns on.
 
 These runtime limits matter when judging a specific app:
 
@@ -43,7 +43,7 @@ These runtime limits matter when judging a specific app:
 | Regions | `us-east-1`, `us-east-2`, `us-west-2`, `ap-northeast-1` and `eu-west-1`, as of October 2026 |
 | Compute | 2 vCPU and 2 GB per environment |
 | Start-up | The app must be listening within about 9 seconds |
-| Request length | 30 seconds, unless the operator raises it |
+| Request length | 30 seconds, unless the operator raises it. Scheduled jobs: up to 15 minutes |
 | WebSockets | Not available; streaming responses and server-sent events work |
 | Addresses | `<project>.<your platform domain>`; custom domains per app aren't supported |
 
