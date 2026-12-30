@@ -31,7 +31,7 @@ import Base from '../layouts/Base.astro';
             <p>An append-only audit log, with JSON and CloudWatch Logs export for your SIEM.</p>
           </div>
         </div>
-        <p class="fineprint">A single inventory of every app, with its owner, sign-in, people, last deploy and check results, is in development. The platform doesn't know what data an app touches, and we won't claim it does.</p>
+        <p class="fineprint">The app inventory lists every app with its owner, sign-in, people, last deploy and check results. The platform doesn't know what data an app touches, and we won't claim it does.</p>
       </section>
 
       <section aria-labelledby="rules-h">
@@ -48,6 +48,7 @@ import Base from '../layouts/Base.astro';
             </thead>
             <tbody>
               <tr><th scope="row">Secrets</th><td>Likely secrets in the deployed files, using gitleaks</td><td>Secrets only in Git history</td></tr>
+              <tr><th scope="row">Packages</th><td>Known malicious and vulnerable packages, from the app's lockfile</td><td>Problems nobody has reported yet</td></tr>
               <tr><th scope="row">Sign-in</th><td>Live apps with no sign-in in front of them</td><td>Whether the app handles its data properly</td></tr>
               <tr><th scope="row">Owner</th><td>Projects with no active owner</td><td>Whether the owner reviewed the app</td></tr>
             </tbody>
@@ -58,8 +59,8 @@ import Base from '../layouts/Base.astro';
 
       <section aria-labelledby="cost-h">
         <h2 id="cost-h">What it costs</h2>
-        <p class="lede">There are no per-user fees. You pay your own AWS bill: as little as about $7 a day for the base platform<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup>, plus your apps and traffic. The <a href="/docs/evaluate/cost/#compared-with-other-approaches">cost guide</a> compares approaches for an example organization, without a savings figure.</p>
-        <p id="cost-note" class="footnote"><sup>1</sup> At AWS list prices in us-east-1, checked November 2026: the control-plane host and its disk, a load balancer with WAF, a NAT gateway, public IP addresses, a VPC endpoint, Aurora at its minimum capacity, and keys and secrets. <a href="/cost/">See every resource and price</a>.</p>
+        <p class="lede">There are no per-user fees. You pay your own AWS bill: about $41 a month for a small setup, or $7 a day for the standard one<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup>, plus your apps and traffic. The <a href="/docs/evaluate/cost/#compared-with-other-approaches">cost guide</a> compares approaches for an example organization, without a savings figure.</p>
+        <p id="cost-note" class="footnote"><sup>1</sup> At AWS list prices in us-east-1, checked in November and December 2026. The standard setup is the control-plane host and its disk, a load balancer, two firewalls, a NAT gateway, public IP addresses, a VPC endpoint, Aurora at its minimum capacity, and keys and secrets. The small one uses a smaller host, one small Postgres instance and a small NAT server, without the load balancer or firewalls. <a href="/cost/">See every resource and price</a>.</p>
       </section>
 
       <section aria-labelledby="rollout-h">
@@ -77,7 +78,7 @@ import Base from '../layouts/Base.astro';
         <h2 id="fit-h">When it isn't the right fit</h2>
         <ul>
           <li>You need another cloud. app2it runs on AWS.</li>
-          <li>Your apps aren't Node. Python tools such as Streamlit won't run on it today.</li>
+          <li>Your apps need something other than Node or Python. Python is a preview, and Streamlit won't run on it.</li>
           <li>You need high availability for the platform itself. There's one control-plane host per install.</li>
         </ul>
       </section>

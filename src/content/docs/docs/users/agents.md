@@ -78,6 +78,9 @@ Production hosting is app2it. The `app2it` CLI is installed, and `APP2IT_API_URL
   running server imports go in `dependencies`.
 - Read each request body to the end before writing the response. No WebSockets. A request
   lasts 30 seconds.
+- Or one Python 3.15 app: FastAPI, Flask or Django, if the administrator allows Python. Put `app = ...`
+  at the top level of `main.py`, or set `[run] entry = "module:name"`. No start command, port or
+  `uvicorn`. Commit `uv.lock` with `pyproject.toml`, or `requirements.txt`. No Streamlit.
 - A static site (`index.html` at the root, or `[static] dir` in `app2it.toml`) also works.
 
 ### Deploy
@@ -85,8 +88,8 @@ Production hosting is app2it. The `app2it` CLI is installed, and `APP2IT_API_URL
 1. If the repository has no `app2it` remote, create the project:
    `app2it init --name "<Name>" --slug <slug>`. If the project exists, `app2it init` links it.
 2. Commit, then `git push app2it main`. The push queues a deployment.
-3. Run `app2it deployments` every 15 seconds or so until the newest deployment is `READY`,
-   `FAILED` or `CHECKS_FAILED`. A build and release usually take one to two minutes. Read the build log with `app2it logs <deployment-id>`.
+3. Run `app2it deployments --watch`. It follows the newest deployment until it's `READY`, and exits
+   non-zero if it ends `FAILED` or `CHECKS_FAILED`. A build and release usually take one to two minutes. Read the build log with `app2it logs <deployment-id>`.
 4. When it is `READY`, the URL is in `app2it deployments`. Request it once and confirm it answers.
 
 ### When a deployment fails
@@ -95,8 +98,9 @@ Production hosting is app2it. The `app2it` CLI is installed, and `APP2IT_API_URL
   The previous release keeps serving.
 - `CHECKS_FAILED`: a deploy check stopped it. The log's `# check` lines say which check, and
   for a secret, the file, line and rule. Remove the value from the code, set it with
-  `app2it env set --secret NAME`, read it from `process.env.NAME`, commit and push again.
-  Tell the person the value must be rotated if it was ever shared. Never try to get past a check:
+  `app2it env set --secret NAME`, read it from `process.env.NAME` (or `os.environ["NAME"]`), commit and push again.
+  Tell the person the value must be rotated if it was ever shared. For a package, update it to the version the log
+  names, or remove it if it is malicious, and commit the lockfile. Never try to get past a check:
   only a platform admin can override one.
 
 ### Settings and data

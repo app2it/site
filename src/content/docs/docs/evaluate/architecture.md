@@ -24,7 +24,7 @@ Select the diagram to open it full size.
 | 6 | Load balancer | Control plane | Only allow-listed paths. Internal paths answer 404 |
 | 7 | Control plane | AWS services | Deploys, bundles, settings, keys and logs, through AWS APIs |
 | 8 | Lambda Web Functions | Aurora | App queries, through a network connector into the private subnets, over TLS |
-| 9 | NAT gateway | The internet | Outbound only: package registries for builds, GitHub, and calls to your identity provider |
+| 9 | NAT gateway | The internet | Outbound only: package registries for builds, GitHub, public vulnerability data, and calls to your identity provider |
 
 ## Boundaries
 
@@ -35,7 +35,7 @@ Select the diagram to open it full size.
 | Private subnets | The control-plane host and Aurora, with no public IP addresses |
 | Security groups | The load balancer reaches only the host's API and Git ports. Only the host and apps reach the database |
 | The edge | CloudFront answers for every app address, so a function can't be called directly |
-| Each project | Its own function, endpoints, database, database role, and optionally its own runtime role |
+| Each project | Its own function, endpoints, database, database role, and runtime role |
 
 ## The AWS services, and what each is for
 
@@ -44,6 +44,7 @@ Select the diagram to open it full size.
 | CloudFront | One wildcard distribution for every app address. A small edge function looks the project up in a KeyValueStore, checks sign-in for protected apps, and forwards a signed request to the project's function |
 | Route 53 and ACM | DNS for `*.<your domain>` and `api.<your domain>`, and their certificates |
 | Application Load Balancer and AWS WAF | The way in to the API, Git and console, with rate limits and an IP reputation list |
+| AWS WAF for apps | A rate limit, an IP reputation list and rules against known exploits, in front of every app. Can be turned off |
 | EC2 | One control-plane host, managed through Session Manager |
 | Lambda Web Functions | Each app's runtime, with a live endpoint, a private next endpoint and one endpoint per preview |
 | Aurora Serverless v2 PostgreSQL | Platform data, and one database per project that wants one |
@@ -59,7 +60,7 @@ Select the diagram to open it full size.
 | API, console and CLI endpoints | Everything builders and admins do, with a bearer token or a sign-in session |
 | Sign-in, access rules and audit | Single sign-on, SCIM, roles, app grants, and the append-only audit log |
 | Git server | Receives pushes over HTTPS, as a separate unprivileged user, and backs repositories up to S3 |
-| Deploy checks and builds | Runs the three checks, then builds in a CodeBuild MicroVM. Builds can use a restricted container on the host or a disposable EC2 instance instead |
+| Deploy checks and builds | Runs the four checks, then builds in a CodeBuild MicroVM. Builds can use a restricted container on the host or a disposable EC2 instance instead |
 | Jobs, health and logs | Calls apps on their schedules, checks the platform's own health, and streams logs to the CLI and console |
 
 ## What happens on a deploy

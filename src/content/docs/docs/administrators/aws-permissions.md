@@ -128,8 +128,8 @@ their effect wherever they land, because all policies attach to the same role.
 
 Limits: each managed policy is at most 6,144 characters and the default role
 quota is **10 managed policies**. The example packs into 10 plus one
-inline policy of about 1.5 KB. With the longest allowed names, the inline policy
-is about 6 KB. Without CodeBuild builds, the example needs no inline policy.
+inline policy of about 2.6 KB. With the longest allowed names, the inline policy
+is about 6.4 KB. Without CodeBuild builds, the example needs no inline policy.
 Inline policies share a 10,240-character limit per role, including
 any the customer already has. Set `"use_inline_policy": false` to refuse that,
 or request a higher managed-policy quota and raise `max_managed_policies`
@@ -140,7 +140,7 @@ Add `--validate` (Access Analyzer) and `--simulate` (IAM simulator) for
 read-only checks of the packed policies. `--simulate` reruns **every**
 component's cases against all packed policies together, so a grant in one
 component that undoes another's restriction would fail. With the example file,
-all 292 cases pass and every policy has zero findings. These are still policy
+all 348 cases pass and every policy has zero findings. These are still policy
 simulations, not proof that Terraform succeeds under the restricted role.
 
 The components can still be generated individually for review, as below.
@@ -223,7 +223,7 @@ not a real multi-resource EC2 request, live image contents, effective customer
 boundaries or Terraform installation. A restricted-role install on real AWS
 has since passed; see [Approve and verify](#approve-and-verify).
 
-### Aurora database components
+### Database components
 
 `scripts/installer-database-policy.py` emits three components. Generate and
 review **all three** with the same account, region, prefix and environment.
@@ -235,6 +235,10 @@ python3 scripts/installer-database-policy.py \
   [--database-kms-key-arn arn:aws:kms:us-east-1:123456789012:key/<id>] \
   --component database-create > installer-database-create.json
 ```
+
+For an installation with `database_engine = "postgres"`, add `--database-engine postgres`, or
+`"database_engine": "postgres"` in `installer.json`. The grant covers one kind of database, never both. The rest of
+this section describes Aurora; [the differences](#one-small-postgres-instance) follow it.
 
 Repeat with `database-manage` and `database-guards`. Resources are scoped by
 the fixed Terraform names: cluster `<name>-aurora`, writer
@@ -291,6 +295,19 @@ subset of AWS's authorization reference in
 `scripts/testdata/database-authorization.json`, and check the names and tags
 against `infra/aws/database.tf`.
 
+#### One small Postgres instance
+
+With `database_engine` set to `postgres`, the same three components cover the instance `<name>-postgres` and the subnet
+group instead, and nothing for Aurora. They're as strict:
+
+- Creation requires the installation tag, `postgres`, encrypted storage, an RDS-managed password and no public access.
+- The instance may use only AWS's default `postgres` parameter and option groups.
+- **Deleting it isn't granted,** because it holds the data. Neither is restoring one.
+- Taking over the managed password is denied. On December 29, 2026 we confirmed on AWS that this denial still allows an
+  ordinary change to the instance.
+
+`--simulate` passed all 19 of its cases without a customer key. The restricted role hasn't created an instance on AWS yet.
+
 ### Load balancer, WAF and audit log components
 
 `scripts/installer-ingress-policy.py` emits `load-balancer-create`,
@@ -301,6 +318,15 @@ python3 scripts/installer-ingress-policy.py \
   --account-id 123456789012 --region us-east-1 --environment prod \
   --component load-balancer-create > installer-load-balancer-create.json
 ```
+
+**Without a load balancer.** With `api_entry = "cloudfront"`, add `--api-entry cloudfront`, or `"api_entry":
+"cloudfront"` in `installer.json`. The grant covers one way in, never both, so this script then grants only the audit
+log. The `api-entry` component of `scripts/installer-edge-policy.py` covers the rest:
+
+- **CloudFront's private connections** (VPC origins) and the function `<name>-api-not-found`, by ownership tag.
+- **The API's optional firewall,** `<name>-api` in `us-east-1`, by exact name.
+
+The restricted role hasn't created these on AWS yet.
 
 **Load balancer.** Only the internet-facing application load balancer
 `<name>-api`, target groups `<name>-api`/`<name>-git`, their listeners and
@@ -334,6 +360,11 @@ can still **shorten** retention, which can expire evidence. IAM cannot
 constrain the value; customers needing immutable evidence should restrict that
 action separately or export to locked storage.
 
+**Security alarms.** The operations component can set and delete metric filters on `/<name>/audit`, and create,
+change, tag and delete alarms named `<name>-security-*`. It can read alarms in the Region, but not change others.
+Metric filters don't give access to events. These permissions are used only with
+[`security_alarm_topic_arn`](/docs/administrators/security/#security-alarms).
+
 The reference installation's load balancer, WAF and audit log resources lack
 the ownership tag and need reviewed migration; no tags were changed.
 
@@ -344,7 +375,8 @@ settings and tags in Terraform.
 
 ### Certificate, DNS and CloudFront components
 
-`scripts/installer-edge-policy.py` emits `certificates-dns` and `cloudfront`.
+`scripts/installer-edge-policy.py` emits `certificates-dns`, `cloudfront` and
+`apps-firewall`.
 Pass the same `app_domain` and `app_hosted_zone_id` as Terraform:
 
 ```sh
@@ -355,7 +387,8 @@ python3 scripts/installer-edge-policy.py \
   --component certificates-dns > installer-certificates-dns.json
 ```
 
-Repeat with `cloudfront`. Both are required.
+Repeat with `cloudfront` and `apps-firewall`. The first two are required; the third unless
+`app_firewall = false`.
 
 **Certificates.** Only public, DNS-validated ACM certificates for exactly
 `*.<domain>` (us-east-1, for CloudFront) and `api.<domain>` (home Region)
@@ -385,6 +418,11 @@ install, omit them; after the policies exist, regenerate with their IDs
 that modifies them fails with AccessDenied, by design. The origin access
 control is managed only through its CloudFormation stack.
 
+**Apps' firewall.** Only the global web ACL `<name>-apps` in us-east-1 can be
+created (tagged), read, changed and deleted, by exact name as for the API's.
+Attaching it is a change to the owned distribution. WAF logging, custom rule
+groups and IP sets are not granted.
+
 CloudFront may need additional caller permissions to attach the ACM
 certificate or associate the key-value store with the function; a
 restricted-role install has passed without needing more, but check this if
@@ -393,8 +431,8 @@ you change the stack.
 The reference installation's certificates and CloudFront resources lack the
 ownership tag and need reviewed migration; no tags were changed.
 
-Replace `--component certificates-dns` with `--simulate` for 33 read-only IAM
-checks (34 with a cache-policy ID). Offline checks compare pairs with
+Replace `--component certificates-dns` with `--simulate` for 39 read-only IAM
+checks (40 with a cache-policy ID). Offline checks compare pairs with
 `scripts/testdata/edge-authorization.json` and match names, record usage and
 tags in Terraform.
 
@@ -496,7 +534,8 @@ would not let the creator change it later, and the installer cannot change key
 policies, so the installer can create only keys with KMS's default policy
 (the secrets key). **Restricted installs must supply `data_kms_key_arn`**: a
 customer-created key whose policy includes the CloudWatch Logs statement in
-`infra/aws/kms.tf` (found in AWS testing). AWS requires the creation-time `TagResource`
+`infra/aws/kms.tf` (found in AWS testing). They must supply `apps_kms_key_arn` too, for the same reason; the
+bootstrap creates both. AWS requires the creation-time `TagResource`
 grant on `key/*` rather than a particular key, so it is limited by the
 request tag. Two denies confine the owner tag to creation: the installer can't
 add it to an existing key that lacks it, or change any tag on another
@@ -762,12 +801,12 @@ Customers supply policy ARNs in their private environment tfvars:
 
 ```hcl
 platform_permissions_boundary_arn = "arn:aws:iam::123456789012:policy/CustomerApp2itPlatformBoundary"
-enable_project_execution_roles   = true
 project_execution_boundary_arn   = "arn:aws:iam::123456789012:policy/CustomerApp2itRuntimeBoundary"
 ```
 
 The platform boundary attaches to every IAM role Terraform creates (host,
-shared legacy runtime, network connector, database test runner and forwarder).
+network connector, forwarder, and the database test
+runner if `enable_database_test_role` is on, which is only for our own tests).
 It must permit the union of their necessary actions; each role's own policy
 is narrower. An existing role's effective permissions can be reduced when a
 boundary is attached, so review the upgrade plan and test first.
@@ -782,6 +821,12 @@ deleted bundles and repository snapshots stay recoverable until the buckets'
 noncurrent-version lifecycle (30 days) expires them. Without these actions a
 deleted project's tombstone stays pending and the control plane logs which
 step was refused.
+
+Each app gets its own role by default. If your account can't allow the
+controller to create roles, set `enable_project_execution_roles = false`.
+Terraform then creates one role that all apps share, and one app could write
+to another's logs. AWS allows 1,000 roles in an account by default, and raises
+that on request.
 
 The project boundary must enforce the template in
 `infra/aws/project-roles.tf`: only the three CloudWatch Logs write actions for

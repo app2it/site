@@ -16,7 +16,7 @@ app2it adds these separations on top:
 | Layer | Separation |
 |---|---|
 | Function | One Web Function per project |
-| Database | One database and role per project, with a connection limit, on a shared Aurora cluster. Tenant TLS is verified |
+| Database | One database and role per project, with a connection limit, on a shared Aurora cluster or Postgres instance. Tenant TLS is verified |
 | Cookies | Each app's sign-in cookie is bound to its host, so it doesn't open another app |
 | Credentials | The edge removes app2it's cookies before a request reaches an app, and strips forged identity headers |
 | Token | The identity token an app receives is scoped to that project |
@@ -24,9 +24,9 @@ app2it adds these separations on top:
 
 ## The runtime role
 
-By default, all functions in an install share one execution role, so one app could write to another app's log group.
+**Each app runs with its own AWS role,** which can only write that app's logs. The control plane creates it under a permissions boundary that it can't change, and removes it when the project is deleted. This has been tested on AWS: an app that tried to write to another app's logs was refused.
 
-**Per-project runtime roles close that gap** and limit each app to its own logs. They're opt-in, and they apply when a project is next deployed. They've been tested on temporary AWS installs. Our own development install doesn't use them.
+An administrator whose AWS account doesn't allow the control plane to create roles can turn this off. Then all apps share one role, and one app could write to another app's log group.
 
 ## Builds
 
@@ -52,5 +52,5 @@ Builds don't receive `DATABASE_URL`, and with every executor they can't reach th
 - It sits in a private subnet with no public IP, and access goes through Session Manager.
 - IMDSv2 is required, with a hop limit of 1.
 - The Git server runs as a separate unprivileged user.
-- The load balancer allows only a list of paths, and answers 404 for internal ones.
+- The load balancer allows only a list of paths, and answers 404 for internal ones. A small installation has none: CloudFront applies the same list and reaches the server over a private connection.
 - Configuration files are readable only by root, and releases are verified by checksum.

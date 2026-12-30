@@ -47,12 +47,12 @@ import Base from '../layouts/Base.astro';
         <div class="card">
           <p class="step">2 · One deploy</p>
           <h3>Checks run first</h3>
-          <p>The platform looks for likely secrets, a live app with no sign-in, and a project with no owner, before the app goes live.</p>
+          <p>The platform looks for likely secrets, known malicious and vulnerable packages, a live app with no sign-in, and a project with no owner, before the app goes live.</p>
         </div>
         <div class="card">
           <p class="step">3 · In production</p>
           <h3>Share a real address</h3>
-          <p>The app gets its own HTTPS address on your domain, behind your company sign-in if you require it.</p>
+          <p>The app gets its own HTTPS address on your domain, behind your company sign-in. Only its owner can open it until they share it.</p>
         </div>
       </div>
       <figure>
@@ -94,7 +94,7 @@ import Base from '../layouts/Base.astro';
               </tbody>
             </table>
           </div>
-          <figcaption>Sample data, shown as a concept. Usage, sign-in, deploy checks and audit exist today; this combined inventory is in development.</figcaption>
+          <figcaption>Sample data, shown as a concept. The console's app inventory lists each app's owner, sign-in, people, last deploy and check results.</figcaption>
         </figure>
       </div>
     </section>
@@ -115,7 +115,7 @@ import Base from '../layouts/Base.astro';
           <p class="step">With app2it</p>
           <ul>
             <li>One connection to your identity provider covers every app.</li>
-            <li>Turn sign-in on for an app with one command.</li>
+            <li>New apps start private. Share one with a person or a team with one command.</li>
             <li>Deactivate someone in your identity provider, and SCIM deactivates their app2it account.</li>
           </ul>
         </div>
@@ -135,7 +135,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="ruled">
           <h3>Public, when you choose</h3>
-          <p>Make a site public, app by app. Reaching partners through guest accounts in your identity provider is designed, but not yet tested with a real guest.</p>
+          <p>Make a site public, app by app. You can require an admin to approve each one. Reaching partners through guest accounts in your identity provider is designed, but not yet tested with a real guest.</p>
         </div>
       </div>
       <p class="fineprint">Tested with Okta SSO, live. Other OpenID Connect providers work by configuration; our automated tests use Keycloak.</p>
@@ -158,7 +158,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="ruled">
           <h3>Tested, and open soon</h3>
-          <p>In our own AWS tests, 14 of 14 attempts by the installer to change its permissions were refused. The code will be public to read.</p>
+          <p>In our own AWS tests, 14 of 14 attempts by the installer to change its permissions were refused. The code is public to read.</p>
         </div>
       </div>
       <p style="margin-top: 32px"><a href="/security/" style="font-weight: 600">Start the security review →</a></p>
@@ -179,7 +179,7 @@ import Base from '../layouts/Base.astro';
           </div>
           <div>
             <dt>Base AWS cost</dt>
-            <dd>As little as about $7 a day, before your apps and traffic<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup></dd>
+            <dd>About $41 a month for a small setup, or $7 a day for the standard one, before your apps and traffic<sup><a href="#cost-note" aria-label="Footnote 1: what's included">1</a></sup></dd>
           </div>
           <div>
             <dt>Quiet apps</dt>
@@ -187,7 +187,7 @@ import Base from '../layouts/Base.astro';
           </div>
         </dl>
       </div>
-      <p id="cost-note" class="footnote"><sup>1</sup> At AWS list prices in us-east-1, checked November 2026: the control-plane host and its disk, a load balancer with WAF, a NAT gateway, public IP addresses, a VPC endpoint, Aurora at its minimum capacity, and keys and secrets. <a href="/cost/">See every resource and price</a>.</p>
+      <p id="cost-note" class="footnote"><sup>1</sup> At AWS list prices in us-east-1, checked in November and December 2026. The standard setup is the control-plane host and its disk, a load balancer, two firewalls, a NAT gateway, public IP addresses, a VPC endpoint, Aurora at its minimum capacity, and keys and secrets. The small one uses a smaller host, one small Postgres instance and a small NAT server, without the load balancer or firewalls. <a href="/cost/">See every resource and price</a>.</p>
     </section>
 
     <section class="wrap section" aria-labelledby="fit-h">
@@ -205,10 +205,10 @@ import Base from '../layouts/Base.astro';
         <div>
           <h3>What it runs on today</h3>
           <ul>
-            <li><strong>Node web apps,</strong> with or without a PostgreSQL database.</li>
+            <li><strong>Node web apps,</strong> with or without a PostgreSQL database. Python web apps, such as FastAPI and Django, are a preview.</li>
             <li><strong>AWS,</strong> in the Regions that offer Lambda Web Functions.</li>
             <li><strong>One control-plane host</strong> per install, sized for internal tools rather than high availability.</li>
-            <li><strong>Internal tools first.</strong> An app is an ordinary Node server in your own Git repository, so one that takes off can move to dedicated infrastructure. A guide is coming.</li>
+            <li><strong>Internal tools first.</strong> An app is an ordinary web server in your own Git repository, so one that takes off can move to dedicated infrastructure. A guide is coming.</li>
           </ul>
         </div>
       </div>

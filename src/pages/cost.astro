@@ -10,14 +10,14 @@ import Base from '../layouts/Base.astro';
   <div slot="hero" class="wrap hero hero-small">
     <p class="eyebrow">Cost</p>
     <h1>No per-user fees. Here's your AWS bill.</h1>
-    <p class="hero-text">app2it runs in your own AWS account, so you pay AWS directly. The base platform costs as little as about $7 a day, before your apps and traffic.</p>
+    <p class="hero-text">app2it runs in your own AWS account, so you pay AWS directly. The base platform costs about $7 a day, or about $41 a month for a small setup, before your apps and traffic.</p>
   </div>
 
   <main class="wrap">
     <div class="page-main section">
       <section aria-labelledby="base-h">
         <h2 id="base-h">The base platform, line by line</h2>
-        <p class="lede">At AWS list prices in us-east-1, checked November 2026, running around the clock. This is our estimate, not a quote or a billing forecast. Your prices and Region may differ.</p>
+        <p class="lede">At AWS list prices in us-east-1, checked in November and December 2026, running around the clock. This is our estimate, not a quote or a billing forecast. Your prices and Region may differ.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Base platform cost by AWS resource">
           <table>
             <thead>
@@ -36,16 +36,18 @@ import Base from '../layouts/Base.astro';
               <tr><th scope="row">Interface VPC endpoint, three Availability Zones</th><td>Private access to Secrets Manager</td><td>$0.01 per zone an hour</td><td class="num">$0.72</td></tr>
               <tr><th scope="row">Application Load Balancer, one</th><td>The way in to the API, Git and console</td><td>$0.0225 an hour</td><td class="num">$0.54</td></tr>
               <tr><th scope="row">Public IPv4 addresses, three</th><td>Two for the load balancer, one for the NAT gateway</td><td>$0.005 per address an hour</td><td class="num">$0.36</td></tr>
-              <tr><th scope="row">AWS WAF, one web ACL and two rules</th><td>Rate limits and IP reputation in front of the API</td><td>$7 a month</td><td class="num">$0.23</td></tr>
-              <tr><th scope="row">KMS, two keys</th><td>Encrypting secrets and platform data</td><td>$1 per key a month</td><td class="num">$0.07</td></tr>
+              <tr><th scope="row">AWS WAF, for the API, two rules</th><td>Rate limits and IP reputation</td><td>$7 a month</td><td class="num">$0.23</td></tr>
+              <tr><th scope="row">AWS WAF for apps, three rules</th><td>Rate limits, IP reputation and known exploits</td><td>$8 a month</td><td class="num">$0.26</td></tr>
+              <tr><th scope="row">KMS, three keys</th><td>Encrypting secrets, apps' settings and platform data</td><td>$1 per key a month</td><td class="num">$0.10</td></tr>
               <tr><th scope="row">Secrets Manager, three secrets</th><td>Host settings, the log token and the database login</td><td>$0.40 per secret a month</td><td class="num">$0.04</td></tr>
             </tbody>
             <tfoot>
-              <tr><th scope="row" colspan="3">Base platform total, about $204 a month</th><td class="num"><strong>$6.70</strong></td></tr>
+              <tr><th scope="row" colspan="3">Base platform total, about $213 a month</th><td class="num"><strong>$7.00</strong></td></tr>
             </tfoot>
           </table>
         </div>
-        <p class="fineprint">Monthly prices are converted at 30.4 days a month. Per-request charges for WAF, KMS and Secrets Manager are counted under usage below.</p>
+        <p class="fineprint">Monthly prices are converted at 30.4 days a month, and each line is rounded. Per-request charges for WAF, KMS and Secrets Manager are counted under usage below.</p>
+        <p style="margin-top: 16px"><strong>A small setup is about $41 a month.</strong> It uses a smaller host, one small Postgres instance, a small NAT server, and CloudFront instead of the load balancer, with no firewalls. You choose it before you install. We've moved one existing installation to it, but haven't yet installed one from scratch. <a href="/docs/administrators/install/#a-small-installation">See what you give up</a>.</p>
         <p style="margin-top: 16px"><a href="/docs/evaluate/cost/" style="font-weight: 600">See the full cost guide: unit prices for usage, worked examples and how to keep the bill down →</a></p>
       </section>
 

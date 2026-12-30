@@ -36,10 +36,37 @@ stopped.
 - A clone of this repository. The installer builds the control-plane release
   and the log forwarder from it.
 
-**Cost.** A minimal installation costs as little as about $7 a day (about $200 a
+**Cost.** A minimal installation costs as little as about $7 a day (about $213 a
 month) before usage: an `m7g.large` host, an ALB, WAF, a NAT gateway, a VPC
 endpoint and Aurora Serverless v2 at 0.5 ACU minimum. The
 [cost page](https://app2it.com/cost/) lists every resource and price.
+
+### A small installation
+
+These settings in `<env>.tfvars` bring the fixed cost to about $41 a month. **Set them before the first apply.**
+
+```hcl
+database_engine             = "postgres"
+api_entry                   = "cloudfront"
+control_plane_instance_type = "t4g.small"
+control_plane_disk_gib      = 30
+database_nat_instance_type  = "t4g.nano"
+enable_secrets_endpoint     = false
+app_firewall                = false
+```
+
+Keep `enable_codebuild_builds = true`: the server is too small to run builds itself.
+
+| Setting | What you give up |
+|---|---|
+| `database_engine` | Growth. One small Amazon RDS for PostgreSQL instance doesn't scale by itself, and each app may open 10 connections instead of 20. **Changing it later makes a new, empty database** |
+| `api_entry` | The API's rate limit, unless you add `api_firewall = true` for about $7 a month. CloudFront reaches the private server directly, with no load balancer |
+| `control_plane_disk_gib` | Space for Git repositories. The disk can grow later but never shrink |
+| `database_nat_instance_type` | Outbound traffic that recovers by itself. See [the cost page](https://app2it.com/docs/evaluate/cost/) |
+| `app_firewall` | The rate limit and exploit rules in front of apps |
+
+**Status:** an existing installation moved to these settings on December 29, 2026, with administrator access. Installing
+from scratch and with the restricted installer haven't been tested.
 
 ## Bootstrap with Terraform (restricted installer)
 
@@ -69,7 +96,8 @@ As the **admin**:
      `ZPLACEHOLDER` until the first apply creates the zone.
 
    The example allows [CodeBuild builds](/docs/administrators/builds-codebuild/), like the example Terraform settings. If you
-   turn them off, set `"codebuild_builds": false` here too.
+   turn them off, set `"codebuild_builds": false` here too. For [a small installation](#a-small-installation), add
+   `"database_engine": "postgres"` and `"api_entry": "cloudfront"`, to match the Terraform settings.
 
    Then generate the policies:
 
@@ -95,7 +123,9 @@ As the **admin**:
    `AWSServiceRoleForRDS`, `AWSServiceRoleForLambda` and
    `AWSServiceRoleForCloudFrontLogger`. Set `service_linked_roles` to only the
    ones missing, from `elasticloadbalancing`, `rds`, `lambda` and
-   `cloudfront-logger`. If you have all four, leave it out. Naming one that exists
+   `cloudfront-logger`. With `api_entry = "cloudfront"`, the install needs
+   `AWSServiceRoleForCloudFrontVPCOrigin` (`cloudfront-vpc`) instead of the load
+   balancer's. If you have them all, leave it out. Naming one that exists
    fails the apply, and the installer can't create a missing one itself. Creating
    them hasn't been tested in a live account yet.
 
@@ -110,8 +140,8 @@ As the **admin**:
    `make installer-policies ENV=prod`, and plan and apply again.
 
 6. Copy the `next_steps` output into `infra/aws/prod.tfvars`, including
-   `data_kms_key_arn`. Without it, the main stack tries to create a second data
-   key. Wait five minutes for the new KMS alias to take effect.
+   `data_kms_key_arn` and `apps_kms_key_arn`. Without them, the main stack tries
+   to create those keys itself, which the installer may not do. Wait five minutes for the new KMS alias to take effect.
 
 As the **installer**, follow the steps of `scripts/install.sh` in order:
 
@@ -250,7 +280,7 @@ After an upgrade, record the new digests in `<env>.tfvars`. See [Releases](/docs
 
 ## Deploy checks
 
-New installs stop deploys that contain secrets or have no active owner. The sign-in check starts in
+New installs stop deploys that contain secrets, use a malicious or critically vulnerable package, or have no active owner. The sign-in check starts in
 `block` if you pass the single sign-on options to the installer, and in `report` otherwise. See
 [Deploy checks](/docs/administrators/deploy-checks/).
 
@@ -284,7 +314,7 @@ continues in the background: wait at least ten minutes after the last one, and
 for each project's `<prefix>-<env>-runtime-*` role to disappear, before going on,
 because destroying the host would strand the rest.
 
-Aurora has deletion protection on by default. Set
+The database has deletion protection on by default. Set
 `database_deletion_protection = false` and apply, only after exporting any data
 you need.
 
@@ -306,7 +336,7 @@ again, and delete the file once that succeeds.
 Terraform leaves these behind on purpose. Delete them when you no longer need
 them:
 - the validation CNAME in your hosted zone, shown as `_<hash>.<app_domain>`;
-- the Aurora snapshot `<prefix>-<env>-aurora-final`;
+- the database's last snapshot, `<prefix>-<env>-aurora-final` or `<prefix>-<env>-postgres-final`;
 - the host's root disk, which holds the Git repositories
   (`delete_on_termination = false`);
 - the log group `/aws/lambda/<prefix>-<env>-log-forwarder`.

@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
   <div slot="hero" class="wrap hero hero-small">
     <p class="eyebrow">For security and compliance reviewers</p>
     <h1>It runs in your AWS account. Here's how it holds up.</h1>
-    <p class="hero-text">There's no vendor service behind it and no telemetry, and the code will be public to read. This page shows what it stores, who can reach it, what we've tested and what we haven't.</p>
+    <p class="hero-text">There's no vendor service behind it and no telemetry, and the code is public to read. This page shows what it stores, who can reach it, what we've tested and what we haven't.</p>
   </div>
 
   <div class="wrap columns">
@@ -56,7 +56,7 @@ import Base from '../layouts/Base.astro';
             <div class="map-dark"><strong>Edge</strong><span>CloudFront, load balancer and WAF with rate limits</span></div>
             <div class="map-row">
               <div class="map-dark map-dark-key"><strong>app2it control plane</strong><span>Sign-in boundary, access, deploy checks and audit, on a private host with no public IP</span></div>
-              <div class="map-dark"><strong>Your apps</strong><span>AWS Lambda Web Functions, with an optional per-project runtime role</span></div>
+              <div class="map-dark"><strong>Your apps</strong><span>AWS Lambda Web Functions, each app with its own AWS role</span></div>
             </div>
             <div class="map-dark"><strong>Data</strong><span>Aurora PostgreSQL, S3, Secrets Manager, KMS and CloudWatch Logs</span></div>
           </div>
@@ -87,7 +87,7 @@ import Base from '../layouts/Base.astro';
             </thead>
             <tbody>
               <tr><th scope="row">Source code</th><td>Host disk; versioned S3 backups</td><td>Encrypted EBS; your KMS key for backups</td><td>The project's roles; the host</td></tr>
-              <tr><th scope="row">Secrets and variables</th><td>Metadata database</td><td>Envelope encryption, customer-managed KMS key</td><td>Project builders and up; secret values are write-only; the running app</td></tr>
+              <tr><th scope="row">Secrets and variables</th><td>Metadata database</td><td>Envelope encryption, customer-managed KMS key; a separate KMS key for running apps' settings</td><td>Project builders and up; secret values are write-only; the running app</td></tr>
               <tr><th scope="row">App databases</th><td>Aurora, one database and role per project</td><td>Encrypted; your KMS key on new installs</td><td>The app; maintainers, audited</td></tr>
               <tr><th scope="row">Audit log</th><td>Metadata database; CloudWatch Logs</td><td>Your KMS key for the export</td><td>Platform admins; your SIEM</td></tr>
               <tr><th scope="row">Build bundles</th><td>Versioned S3</td><td>SSE-S3</td><td>Lambda; the control plane</td></tr>
@@ -105,6 +105,7 @@ import Base from '../layouts/Base.astro';
             <h3>What they catch today</h3>
             <ul>
               <li>Likely secrets in the deployed files, using gitleaks</li>
+              <li>Known malicious packages, and critical vulnerabilities that have a fix, in the app's lockfile</li>
               <li>Live apps without sign-in</li>
               <li>Projects without an active owner</li>
             </ul>
@@ -112,7 +113,7 @@ import Base from '../layouts/Base.astro';
           <div class="card">
             <h3>What they don't</h3>
             <ul>
-              <li>Vulnerable dependencies or insecure code</li>
+              <li>Insecure code, or problems in packages that nobody has reported</li>
               <li>Secrets only in Git history</li>
               <li>Whether an app handles its data properly</li>
             </ul>
@@ -126,7 +127,7 @@ import Base from '../layouts/Base.astro';
         <ol class="steps">
           <li><p class="step">1 · Your security team</p><h3>Applies the bootstrap</h3><p>A small, reviewable Terraform module creates the role, its grant and two permissions boundaries.</p></li>
           <li><p class="step">2 · The restricted installer</p><h3>Installs the platform</h3><p>It can launch only the approved image, subnet and profile, and can't delete data or edit its own role.</p></li>
-          <li><p class="step">3 · The running platform</p><h3>Stays inside a boundary</h3><p>Per-project runtime roles can be limited to writing that app's own logs.</p></li>
+          <li><p class="step">3 · The running platform</p><h3>Stays inside a boundary</h3><p>Each app has its own role, which can only write that app's logs.</p></li>
         </ol>
       </section>
 
