@@ -28,7 +28,7 @@ You can [read the script](https://app2it.com/install.sh) first. Set `APP2IT_VERS
 Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-version=v0.3.0
+version=v0.3.1
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 base=https://github.com/app2it/app2it/releases/download/$version
@@ -79,6 +79,9 @@ on servers and in containers, it keeps the token in `credentials.json`, readable
 That file always holds the instance's address. A token already saved in the file moves into the
 Keychain or Secret Service the next time you run a command. Set `APP2IT_TOKEN_STORE=file` to keep it in
 the file.
+
+**Checking where you are.** `app2it info` shows the instance, who you're signed in as and until when, and
+the project this folder deploys to. It exits non-zero if you aren't signed in.
 
 **Logging out.** `app2it logout` revokes the token, so it stops working everywhere, and removes it from
 this machine. `--keep-token` removes it without revoking it. If you haven't logged in anywhere, commands say so, and tell you to run `app2it login <your platform domain>`.
@@ -134,7 +137,7 @@ succeeds can still fail to deploy. Follow it until it's live:
 ```bash
 app2it deployments --watch     # follow the newest deploy; fails if the deploy fails
 app2it deployments              # recent deploys
-app2it logs <deployment-id>     # saved build log
+app2it logs                     # build log of the latest deploy; add an id for another
 app2it logs -f --source all     # follow the latest deploy; Ctrl-C stops following
 ```
 
