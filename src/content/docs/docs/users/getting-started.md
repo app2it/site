@@ -112,6 +112,13 @@ A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to
 
 The project's default branch is `main`.
 
+To work on an existing project from another computer, clone it with your app2it sign-in. Git remembers it for that clone:
+
+```bash
+git clone -o app2it -c credential.helper= -c 'credential.helper=!app2it git-credential' \
+  https://api.<domain>/git/<slug>.git
+```
+
 **Only you can open a new app** until you share it, on installations with single sign-on:
 
 ```bash
