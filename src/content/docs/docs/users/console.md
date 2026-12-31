@@ -16,6 +16,7 @@ The CLI is still how you set up the platform, recover access, push Git, and dele
 - **Project header:** shows whether the project is live and whether its app is **Protected** by app2it sign-in or **Public**. It links to the live app and, for builders, to the Deployments tab to deploy.
 - **Access tab:** **Console access** gives teams a role for managing the project. **App sign-in** controls who may use the deployed app: protect it, make it public (after a confirmation), and grant teams or users. Owners change both; other members see whether the app is protected. See [App2it sign-in](/docs/users/app-sign-in/).
 - **Projects page:** shows each project's protection badge, latest deployment and status, how many projects you own against your allowance, and how many builds are running in the organization.
+- **Pages:** choose **New page** to publish one HTML file. A page has three sections: Overview, where you publish a new version; Versions, which lists every attempt and restores an earlier one; and Access. See [Single pages](/docs/users/pages/).
 - **Jobs tab:** lists each scheduled job with its schedule, next run, time limit and last result, and the 25 most recent runs with their duration and why a run failed. Choose a job to see only its runs. Builders can run a job now. The page refreshes itself, more often while a job is running. See [Scheduled jobs](/docs/users/jobs/).
 - **Deploy checks:** a deployment's page lists each check's result: passed, failed (reported only), blocked or not run, with the file, line and rule of each finding, or the package, version, advisory and fixed version. It never shows the matched text. When checks stopped a deployment, platform administrators can override them for that deployment with a reason. See [Deploy checks](/docs/administrators/deploy-checks/).
 - **Package problems:** Overview shows a notice if the daily check found a serious problem in the live app's packages, with the version to update to. **Packages** under Production says when they were last checked. See [If your live app has a vulnerable package](/docs/users/#if-your-live-app-has-a-vulnerable-package).
@@ -55,12 +56,13 @@ If this installation does not provision databases, connect GitHub, mint private 
 
 ## Usage and limits
 
-Organization owners and platform administrators see a **Usage & limits** summary on the organization page. Choose **View limits** to open the full page. To change a limit, choose **Edit** on its row; to give one member their own project limit, choose **Edit** on that member's row, and **Use per-member limit** removes it again. Four limits apply:
+Organization owners and platform administrators see a **Usage & limits** summary on the organization page. Choose **View limits** to open the full page. To change a limit, choose **Edit** on its row; to give one member their own project limit, choose **Edit** on that member's row, and **Use per-member limit** removes it again. Five limits apply:
 
 | Limit | Default | Counts |
 |---|---|---|
 | Projects in the organization | 100 (can be unlimited) | Projects in the organization that aren't deleted |
 | Projects each member may own | 10 | Projects a member owns in this organization. Projects shared with them don't count. |
+| Pages each member may own | 100 | Single pages, published with `app2it publish`. They don't count as projects. |
 | Builds running at once | 5 (can be unlimited) | Builds and releases running in the organization |
 | Builds at once per project | 2 | Builds running in one project |
 
