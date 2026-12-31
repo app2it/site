@@ -28,7 +28,7 @@ You can [read the script](https://app2it.com/install.sh) first. Set `APP2IT_VERS
 Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-version=v0.4.0
+version=v0.4.1
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 base=https://github.com/app2it/app2it/releases/download/$version
@@ -108,7 +108,7 @@ app2it init
 
 `app2it init` creates the project, adds a remote named `app2it`, and points git at the credential helper for that host. The slug comes from the directory name. Override it with `--name` and `--slug`.
 
-A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to 63 characters, and cannot start or end with a hyphen. `app2it init` rejects an empty slug, a slug that does not match that pattern, and these reserved names: `www`, `api`, `app`, `git`, `admin`, `dashboard`, `docs`, `status`, `mail`, `static`, `assets`, `cdn`, `internal`.
+A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to 63 characters, and cannot start or end with a hyphen. `app2it init` rejects an empty slug, a slug that does not match that pattern, and these reserved names: `www`, `api`, `app`, `git`, `admin`, `dashboard`, `docs`, `status`, `mail`, `static`, `assets`, `cdn`, `internal`. It also rejects a slug that ends in `-pg`, which is for [single pages](/docs/users/pages/).
 
 The project's default branch is `main`.
 
