@@ -12,6 +12,7 @@ These pages are for people who deploy applications. They assume someone else run
 | [Getting started](/docs/users/getting-started/) | Install the CLI, log in, create a project, push, and open the app |
 | [Deploying with your agent](/docs/users/agents/) | Letting an AI coding agent deploy with a token, the instructions to give it, and what it can't do |
 | [Web console](/docs/users/console/) | Sign in with SSO and manage projects, deploys, access, and administration in the browser |
+| [Single pages](/docs/users/pages/) | Putting one HTML file online with one command, without Git or a build |
 | [Python apps](/docs/users/python/) | FastAPI, Flask and Django: entry point, packages and database |
 | [Your app](/docs/users/your-app/) | The Node server the platform runs, `package.json`, and `app2it.toml` |
 | [Databases](/docs/users/databases/) | The project Postgres database, TLS, and how to migrate and seed |

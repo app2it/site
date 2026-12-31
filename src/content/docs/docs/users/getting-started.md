@@ -28,7 +28,7 @@ You can [read the script](https://app2it.com/install.sh) first. Set `APP2IT_VERS
 Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-version=v0.3.1
+version=v0.4.0
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 base=https://github.com/app2it/app2it/releases/download/$version
@@ -154,7 +154,7 @@ app2it logs -f --source all     # follow the latest deploy; Ctrl-C stops followi
 
 A finished deploy is `READY`, and the deployments list includes its URL. `FAILED` leaves the current release in place. That includes a release that builds but doesn't start: if its first request fails (for example, it doesn't listen within about nine seconds), app2it puts the previous release back and the deploy ends `FAILED` with the reason. If the project has never gone live, nothing is served yet. `SKIPPED` means a newer push was already waiting, so this push was not built.
 
-The first deploy of a new project can answer `Application not found` for about a minute after `READY`. The new subdomain is still reaching every CloudFront edge (the deploy log warns about this). Later deploys of the same project switch over without that gap.
+The first deploy of a new project waits until its new address answers reliably, for up to two minutes. Visitors elsewhere can still see `Application not found` for a short time after `READY`, while the address reaches the rest of CloudFront. Later deploys of the same project switch over without that gap.
 
 ## Deploy a specific commit
 
