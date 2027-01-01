@@ -3,7 +3,7 @@ title: Export or delete a project
 description: Take a copy of a project's code, database and settings, and delete it.
 ---
 
-Only the project's owner, an organization owner or a platform admin can export or delete a project. Both are recorded in the audit log.
+Only the project's owner, an organization owner or a platform admin can export or delete a project. Both are recorded in the audit log. If a platform admin [disabled the app](/docs/users/out-of-service/), only a platform admin can delete it.
 
 ## Export
 
@@ -44,6 +44,8 @@ app2it db destroy --project my-app --confirm my-app   # first, if it has a datab
 app2it projects delete my-app --confirm my-app --reason "replaced by my-app-v2"
 ```
 
-The app stops being served, and within about 10 minutes app2it removes its previews, scheduled jobs, environment variables, release bundles, git repository, logs and access lists. After that the name can be used again.
+The app stops being served, and within about 10 minutes app2it removes its previews and their databases, scheduled jobs, environment variables, release bundles, git repository and access lists. After that the name can be used again.
+
+**Logs are kept.** Your platform team can still read the app's logs until they expire, 90 days by default, and app2it keeps the build logs and run history.
 
 **Backup copies stay for a while:** about 30 days for code and release bundles, and 7 days for the database. Your platform team can remove the code and bundle copies sooner. The project's name, who deleted it, when and why are kept for good.

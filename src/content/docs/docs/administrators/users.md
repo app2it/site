@@ -105,8 +105,8 @@ are never logged; environment changes record key names only.
 
 | Recorded | Actions |
 |---|---|
-| In the same transaction as the change | `user.disable`, `user.enable`, `user.delete`, `user.erase`, `user.tokens.reset`, `user.sso.link`, `project.transfer`, `project.delete` (detail: original slug and reason), `deploy.rollback` (its detail records whether it paused auto-deploy) |
-| Right after the action succeeds | `user.create`, `project.create`, `project.update`, `deploy.request`, `deploy.promote`, `page.publish`, `preview.link`, `preview.remove`, `github.connect`, `github.disconnect`, `job.run`, `git.push` (including ignored pushes), `env.set`, `env.unset`, `database.create`, `database.delete`, `database.credentials.read`, `token.create`, `token.revoke` |
+| In the same transaction as the change | `user.disable`, `user.enable`, `user.delete`, `user.erase`, `user.tokens.reset`, `user.sso.link`, `project.transfer`, `project.disable`, `project.enable`, `project.maintenance.on`, `project.maintenance.off`, `project.delete` (detail: original slug and reason), `deploy.rollback` (its detail records whether it paused auto-deploy) |
+| Right after the action succeeds | `user.create`, `project.create`, `project.update`, `deploy.request`, `deploy.promote`, `page.publish`, `preview.link`, `preview.remove`, `github.connect`, `github.disconnect`, `job.run`, `deploy.task`, `git.push` (including ignored pushes), `env.set`, `env.unset`, `database.create`, `database.delete`, `database.credentials.read`, `token.create`, `token.revoke` |
 | When the export starts, even if it then fails | `project.export`, `database.export` |
 | By app2it itself | `project.removed`, when cleanup after a deletion has finished |
 
@@ -116,8 +116,8 @@ source is `git-server`: the Git server does not pass on the pusher's address
 yet.
 
 ```bash
-app2it admin audit                    # the first 100 events, oldest first
-app2it admin audit --after 2400       # events after sequence number 2400
+app2it admin audit                    # the newest 100 events, newest last
+app2it admin audit --after 2400       # 100 events after sequence number 2400
 app2it admin audit --limit 0          # everything
 app2it admin audit --json --limit 0   # one JSON event per line, for a SIEM or archive
 app2it admin users --all --json       # whose ID is whose

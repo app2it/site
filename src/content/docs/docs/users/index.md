@@ -10,16 +10,21 @@ These pages are for people who deploy applications. They assume someone else run
 | Guide | What it covers |
 | --- | --- |
 | [Getting started](/docs/users/getting-started/) | Install the CLI, log in, create a project, push, and open the app |
-| [Deploying with your agent](/docs/users/agents/) | Letting an AI coding agent deploy with a token, the instructions to give it, and what it can't do |
+| [Deploying with your agent](/docs/users/agents/) | Letting an AI coding agent deploy with a token, the app2it skill, checking an app before you deploy, and what an agent can't do |
 | [Web console](/docs/users/console/) | Sign in with SSO and manage projects, deploys, access, and administration in the browser |
 | [Single pages](/docs/users/pages/) | Putting one HTML file online with one command, without Git or a build |
 | [Python apps](/docs/users/python/) | FastAPI, Flask and Django: entry point, packages and database |
 | [Your app](/docs/users/your-app/) | The Node server the platform runs, `package.json`, and `app2it.toml` |
 | [Databases](/docs/users/databases/) | The project Postgres database, TLS, and how to migrate and seed |
 | [Configuration](/docs/users/configuration/) | Environment variables, tokens, and when a push deploys |
+| [Private packages](/docs/users/private-packages/) | Installing from a private npm or Python registry, with a token that only the build gets |
 | [Previews](/docs/users/previews/) | Branch previews, private links, and verify-before-switch with `app2it promote` |
+| [Sample data for previews](/docs/users/sample-data/) | Filling a branch preview's empty database with made-up data |
 | [Cold starts and cost](/docs/users/cold-starts/) | What happens to a quiet app, the cold and warm timings app2it reports, and idle cost |
+| [Deploy tasks](/docs/users/deploy-tasks/) | Running a migration on a new release before visitors reach it |
+| [One-off runs](/docs/users/one-off-runs/) | Running a backfill or a repair by hand, and following it |
 | [Scheduled jobs](/docs/users/jobs/) | Cron schedules that call your app, signature checks, and run history |
+| [Maintenance and turning an app off](/docs/users/out-of-service/) | Showing a holding page during planned work, or turning an app off without deleting it |
 | [GitHub](/docs/users/github/) | Deploying from a connected GitHub repository, commit statuses and pull request comments |
 | [Replit](/docs/users/replit/) | Building in Replit and publishing to app2it through GitHub |
 | [Usage](/docs/users/usage/) | Requests, errors, people, deployments and estimated cost for a deployed app |

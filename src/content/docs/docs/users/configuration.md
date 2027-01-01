@@ -12,19 +12,47 @@ Project settings travel with the project, not with a single deploy. Changing the
 ```bash
 app2it env set API_BASE=https://example.com
 app2it env set --secret STRIPE_KEY          # prompts, so the value stays out of shell history
+app2it env set --secret --for build NPM_TOKEN   # only the build gets it
 app2it env list                              # secret values are hidden
 app2it env unset API_BASE
 ```
 
 `list` is also `ls`. `unset` is also `rm`.
 
-A secret is write-only. After `set --secret`, the platform will show the name and never the value. The running function still receives it.
+A secret is write-only. After `set --secret`, the platform will show the name and never the value.
+
+### Where a variable goes
+
+`--for` says who gets it:
+
+| `--for` | Build | Running app | Default for |
+|---|---|---|---|
+| `build` | Yes | No | |
+| `app` | No | Yes | New secrets |
+| `both` | Yes | Yes | New plain variables |
+
+- **Use `build` for a token that only installs packages.** See [private packages](/docs/users/private-packages/).
+- **Use `both` if your framework reads a secret while it builds.** The build log lists the secrets that the build didn't get.
+- **To move a variable,** leave out the value: `app2it env set --for both STRIPE_KEY`. A new value without `--for` stays where the old one was.
+
+app2it replaces a secret's value in the build log with its name, such as `[NPM_TOKEN]`. If a build-only secret ends up in the
+release's files, the deploy stops. Both look for the exact value, so they miss one that your build encodes or splits, and they skip
+values shorter than 8 characters. Your app's own log isn't filtered.
+
+To stop a build when a variable is missing, list it in `app2it.toml`:
+
+```toml
+[build]
+secrets = ["NPM_TOKEN"]
+```
+
+### Names and limits
 
 Names are letters, digits, and underscores, and cannot start with a digit. Limits are 128 characters for a name, 32 KiB for a value, 200 variables, and 64 KiB across all values. A batch is checked as a whole. One bad entry writes nothing.
 
 `PORT` is reserved. The platform sets it to `3000`. Names that start with `AWS_` are reserved for Lambda.
 
-Names that start with `APP2IT_` are reserved too. app2it sets `APP2IT_PROJECT_ID`, `APP2IT_ISSUER` and `APP2IT_JWKS_URL` on every deployment, so an app using [app2it sign-in](/docs/users/app-sign-in/) needs no configuration.
+Names that start with `APP2IT_` are reserved too. app2it sets `APP2IT_PROJECT_ID`, `APP2IT_ISSUER` and `APP2IT_JWKS_URL` on every deployment, so an app using [app2it sign-in](/docs/users/app-sign-in/) needs no configuration. A [branch preview](/docs/users/previews/) also gets `APP2IT_PREVIEW`, the name of its branch.
 
 `NODE_ENV` is set to `production` for you. Set it yourself only when you want a different value. That value replaces the default.
 

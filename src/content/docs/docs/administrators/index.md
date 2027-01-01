@@ -22,6 +22,7 @@ These guides are for the platform team that installs and runs app2it in its AWS 
 | Run builds on disposable EC2 instances | [Disposable EC2 builds](/docs/administrators/builds/) |
 | Watch platform health | [Platform health](/docs/administrators/health/) |
 | See every app, its owner, sign-in and checks | [App inventory](/docs/administrators/app-inventory/) |
+| Turn an app off without deleting it | [Turn an app off](/docs/administrators/app-inventory/#turn-an-app-off) |
 | See usage and cost | [Usage analytics](/docs/administrators/usage-analytics/) |
 | Verify, apply and roll back releases | [Releases](/docs/administrators/releases/) |
 | See deleted projects, and remove their backups | [Deleted projects](/docs/administrators/deleted-projects/) |

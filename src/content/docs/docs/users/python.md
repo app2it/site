@@ -73,7 +73,7 @@ app2it installs with [uv](https://docs.astral.sh/uv/), from the first of these i
 
 | File | What is installed |
 | --- | --- |
-| `uv.lock`, with `pyproject.toml` | Exactly the locked versions, without development groups |
+| `uv.lock`, with `pyproject.toml` | Exactly the locked versions, without development groups. [Private indexes](/docs/users/private-packages/#python) work too |
 | `requirements.txt` | What it lists |
 | `pyproject.toml` | Its `dependencies`, with a warning that versions aren't pinned |
 
@@ -125,7 +125,8 @@ if DATABASES["default"].get("OPTIONS", {}).get("sslmode") == "require":
 The app runs as **two processes**, and more when it's busy. Each has its own memory and its own pool. Keep
 anything that must be shared or kept, such as sessions and counters, in the database.
 
-The build can't reach the database, so don't run migrations in `[build] command`.
+The build can't reach the database, so don't run migrations in `[build] command`. Use a
+[deploy task](/docs/users/deploy-tasks/).
 
 ## The signed-in user
 
