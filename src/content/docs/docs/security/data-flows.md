@@ -25,7 +25,7 @@ Select the diagram to open it full size.
 | The control plane | Aurora | Platform data | TLS with certificate verification; settings envelope-encrypted with KMS; tokens stored as hashes |
 | The control plane, then CloudFront | S3, then the visitor | [Single pages](/docs/users/pages/) | HTTPS; a private bucket encrypted with SSE-S3; CloudFront signs each request and may read only live files |
 | The control plane | Lambda | The bundle, settings and database URL | AWS APIs over HTTPS |
-| The control plane | The live app's function | [Scheduled job](/docs/users/jobs/) calls | HTTPS, signed with the control plane's AWS role; each call also carries a signature the app checks |
+| The control plane | The app's function, live or awaiting release | [Scheduled job](/docs/users/jobs/) and [task](/docs/users/one-off-runs/) calls | HTTPS, signed with the control plane's AWS role; each call also carries a signature the app checks |
 | Apps | Their own database | Queries | TLS with certificate verification; one database role per project |
 | Apps and builds | CloudWatch Logs | Logs | Within your account |
 | The control plane | CloudWatch Logs | The audit log, within 30 seconds | Your KMS key; the host can write but not delete |
@@ -40,7 +40,7 @@ Your identity provider and any registries or services you connect are outside th
 |---|---|---|
 | Source code | Git repositories on the host's encrypted disk; versioned S3 backups | The project's roles; the host |
 | Build bundles | Versioned S3 | Lambda; the control plane |
-| Settings and database URLs | Metadata database, envelope-encrypted | Project builders and up; secret values are write-only; the running app |
+| Settings and database URLs | Metadata database, envelope-encrypted | Project builders and up; secret values are write-only; the running app and the build, as set for each variable |
 | App databases | Aurora, one database and role per project | The app; maintainers through an audited command |
 | Users, tokens and sessions | Metadata database; tokens and session secrets only as SHA-256 hashes | Platform admins, without any secrets |
 | Audit log | Metadata database and CloudWatch Logs | Platform admins; your SIEM |
@@ -65,7 +65,7 @@ TLS 1.2 or later at the load balancer and CloudFront, TLS to Aurora with verific
 ## Things reviewers should know
 
 - **Secrets reach the running app as Lambda environment variables.** They're encrypted with a key that only app2it and Lambda may use, so permission to read a function doesn't show them. An AWS administrator could change that key's policy, which CloudTrail records.
-- **Previews use production data.** A preview shares its project's database and settings.
+- **Previews share the project's settings,** secrets included. Each gets its own empty database, unless the project chooses to share the production one.
 - **Audit events and logs hold no secret values, tokens or database URLs.** Settings changes record key names only.
 - **Deleted projects stay in backups for a while:** 30 days for code and release bundles, and 7 days for databases. An administrator can remove the first two sooner. See [Deleted projects](/docs/administrators/deleted-projects/).
 - **Deleted users keep their name and email address until an administrator [erases them](/docs/administrators/users/#erasing-personal-data).** The audit log names people by ID, so it stays complete.

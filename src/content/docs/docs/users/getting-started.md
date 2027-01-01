@@ -28,7 +28,7 @@ You can [read the script](https://app2it.com/install.sh) first. Set `APP2IT_VERS
 Download the CLI from the [releases page](https://github.com/app2it/app2it/releases). There are builds for macOS and Linux, on both arm64 and amd64. These commands pick the right one, check it against the release's checksums, and install it:
 
 ```bash
-version=v0.4.1
+version=v0.5.0
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 base=https://github.com/app2it/app2it/releases/download/$version
@@ -112,6 +112,8 @@ A slug is the subdomain. It is lowercase letters, digits, and hyphens, from 1 to
 
 The project's default branch is `main`.
 
+To see whether an app can deploy before you push it, run `app2it check`. It reads the files and changes nothing.
+
 To work on an existing project from another computer, clone it with your app2it sign-in. Git remembers it for that clone:
 
 ```bash
@@ -179,7 +181,7 @@ Rollback puts an earlier release's bundle back live without rebuilding, usually 
 
 Rollback turns auto-deploy off, so a push can't put the release you just undid straight back. When the fix is pushed, deploy it with `app2it deploy`, or turn auto-deploy back on with `app2it auto-deploy on`.
 
-Rollback does not undo database changes. A release that migrated the schema stays migrated, so keep migrations backward compatible: add columns and tables first, and remove old ones only in a later release.
+Rollback does not undo database changes. A release that migrated the schema stays migrated, so keep migrations backward compatible: add columns and tables first, and remove old ones only in a later release. A rollback doesn't run [deploy tasks](/docs/users/deploy-tasks/).
 
 A deployment made before rollback support recorded its entry file is rebuilt from its commit instead, which takes as long as a normal deploy.
 
